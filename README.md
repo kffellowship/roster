@@ -8,7 +8,8 @@
 
 ## 檔案結構
 
-- `index.html` — 主應用程式頁面（包含樣式、事奉資料與前端互動邏輯）
+- `index.html` — 主應用程式頁面（包含樣式與前端互動邏輯）
+- `data/roster.json` — 事奉表資料檔（揚光／使命各期聚會與崗位名單）
 - `manifest.json` — PWA Web App Manifest
 - `sw.js` — Service Worker（負責靜態資源快取與離線支援）
 - `icons/` — PWA 與 favicon 圖示
