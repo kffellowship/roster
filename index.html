@@ -416,7 +416,7 @@
     <div class="modal-card bg-white rounded-[26px] max-w-[360px] w-full p-5 shadow-2xl border-2 border-white flex flex-col gap-3">
       <div class="flex items-center justify-between">
         <h2 class="text-[18px] font-black flex items-center gap-2">
-          <span>📌</span> 提醒事項與資料說明
+          <span>📌</span> 提醒事項
         </h2>
         <button id="closeModalBtn" type="button"
           class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
@@ -1230,6 +1230,10 @@
             </div>
           `;
 
+          const noticeFooterHtml = groupData.notice
+            ? `<div class="shrink-0 text-[11px] sm:text-[12px] font-bold opacity-75 text-center px-2 pt-0.5 leading-snug">📌 ${escapeHtml(groupData.notice).replace(/\n/g, '<br>')}</div>`
+            : '';
+
           return `
             <div class="carousel-slide">
               <div class="slide-scroll-area no-scrollbar">
@@ -1238,6 +1242,7 @@
                   ${rolesHtml}
                 </div>
                 ${infoHtml}
+                ${noticeFooterHtml}
               </div>
             </div>
           `;
