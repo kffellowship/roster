@@ -673,6 +673,11 @@
         { key: '備註', icon: '📝', label: '備註' }
       ];
 
+      const HOME_INFO_FIELDS = [
+        { key: '愛教會', icon: '⛪', label: '愛教會' },
+        { key: '備註', icon: '📝', label: '備註' }
+      ];
+
       function getDefaultPeriod() {
         const m = new Date().getMonth() + 1;
         return (m === 1 || m === 2) ? '0102' : '1112';
@@ -743,6 +748,56 @@
         { key: '音響2', icon: '🎧', label: '音響 2' }
       ];
 
+      const HOME_ROLE_FIELDS = [
+        { key: '負責人1', icon: '👑', label: '負責人 1' },
+        { key: '負責人2', icon: '🤝', label: '負責人 2' },
+        { key: 'PPT', icon: '💻', label: 'PPT' },
+        { key: '司琴', icon: '🎹', label: '司琴' },
+        { key: '司結', icon: '🎸', label: '司結' },
+        { key: '司鼓', icon: '🥁', label: '司鼓' },
+        { key: '音響', icon: '🔊', label: '音響' },
+        { key: '場務', icon: '🛠️', label: '場務' }
+      ];
+
+      function isHomeRow(row) {
+        if (!row) return false;
+        if (row.type === 'home') return true;
+        if (row.type === 'fellowship') return false;
+        return getWeekdayLabel(row['日期']) === '六';
+      }
+
+      function getRoleFields(row) {
+        return isHomeRow(row) ? HOME_ROLE_FIELDS : ROLE_FIELDS;
+      }
+
+      function getInfoFields(row) {
+        return isHomeRow(row) ? HOME_INFO_FIELDS : INFO_FIELDS;
+      }
+
+      function getNoticeForRow(groupData, row) {
+        if (!groupData) return '';
+        const t = isHomeRow(row) ? 'home' : 'fellowship';
+        if (row && row.period && groupData.noticesByPeriod && groupData.noticesByPeriod[row.period] && groupData.noticesByPeriod[row.period][t]) {
+          return groupData.noticesByPeriod[row.period][t];
+        }
+        if (groupData.notices && groupData.notices[t]) {
+          return groupData.notices[t];
+        }
+        return groupData.notice || '';
+      }
+
+      function formatModalNotice(groupData) {
+        if (!groupData) return '';
+        const n = groupData.notices;
+        if (n && (n.fellowship || n.home)) {
+          const parts = [];
+          if (n.fellowship) parts.push(`<strong>⛪ 週日團契</strong><br>${escapeHtml(n.fellowship).replace(/\n/g, '<br>')}`);
+          if (n.home) parts.push(`<strong>🏠 週六家會</strong><br>${escapeHtml(n.home).replace(/\n/g, '<br>')}`);
+          return parts.join('<hr class="my-2.5 border-amber-300/60">');
+        }
+        return escapeHtml(groupData.notice || '').replace(/\n/g, '<br>');
+      }
+
       const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
 
       // 由外部 data/roster.json 載入事奉資料
@@ -770,7 +825,7 @@
         if (!m) return null;
         const month = Number(m[1]);
         const day = Number(m[2]);
-        const year = month >= 11 ? 2026 : YEAR_HINT;
+        const year = month >= 10 ? 2026 : YEAR_HINT;
         return new Date(year, month - 1, day);
       }
 
@@ -781,10 +836,11 @@
 
       function getFilteredRows() {
         const matchPeriod = (r) => {
+          if (r.period) return r.period === state.period;
           const d = parseDate(r['日期']);
           if (!d) return true;
           const m = d.getMonth() + 1;
-          return state.period === '1112' ? (m === 11 || m === 12) : (m === 1 || m === 2);
+          return state.period === '1112' ? (m >= 10 && m <= 12) : (m === 1 || m === 2);
         };
 
         const matchDay = (r) => {
@@ -873,12 +929,12 @@
 
       function getRolesForName(row, target) {
         const roles = [];
-        ROLE_FIELDS.forEach(f => {
+        getRoleFields(row).forEach(f => {
           if (String(row[f.key] || '').trim() === target) {
             roles.push(`${f.icon} ${f.label}`);
           }
         });
-        if (String(row['批核導師/助導'] || '').trim() === target) {
+        if (!isHomeRow(row) && String(row['批核導師/助導'] || '').trim() === target) {
           roles.push('✅ 批核導師/助導');
         }
         return roles;
@@ -929,7 +985,7 @@
           const hasMe = activeName && rowContainsName(r, activeName);
           const palette = theme.tilePalettes[i % theme.tilePalettes.length];
 
-          const rolesGridHtml = ROLE_FIELDS.map(f => {
+          const rolesGridHtml = getRoleFields(r).map(f => {
             const val = r[f.key];
             const empty = isEmptyVal(val);
             const isMe = activeName && String(val || '').trim() === activeName;
@@ -941,7 +997,7 @@
             `;
           }).join('');
 
-          const infoListHtml = INFO_FIELDS.map(f => {
+          const infoListHtml = getInfoFields(r).map(f => {
             const rawVal = String(r[f.key] || '').trim();
             const val = rawVal === '-' ? '' : rawVal;
             if (!val) return '';
@@ -1062,20 +1118,22 @@
       function collectNames(rows) {
         const set = new Set();
         rows.forEach(r => {
-          ROLE_FIELDS.forEach(f => {
+          getRoleFields(r).forEach(f => {
             const v = String(r[f.key] || '').trim();
             if (!isEmptyVal(v)) set.add(v);
           });
-          const mentor = String(r['批核導師/助導'] || '').trim();
-          if (!isEmptyVal(mentor)) set.add(mentor);
+          if (!isHomeRow(r)) {
+            const mentor = String(r['批核導師/助導'] || '').trim();
+            if (!isEmptyVal(mentor)) set.add(mentor);
+          }
         });
         return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
       }
 
       function rowContainsName(row, target) {
         if (!target) return false;
-        const inRoles = ROLE_FIELDS.some(f => String(row[f.key] || '').trim() === target);
-        const inMentor = String(row['批核導師/助導'] || '').trim() === target;
+        const inRoles = getRoleFields(row).some(f => String(row[f.key] || '').trim() === target);
+        const inMentor = !isHomeRow(row) && String(row['批核導師/助導'] || '').trim() === target;
         return inRoles || inMentor;
       }
 
@@ -1139,7 +1197,7 @@
         applyThemeUI();
         renderNameFilter(rows);
 
-        elModalNotice.innerHTML = escapeHtml(groupData.notice).replace(/\n/g, '<br>');
+        elModalNotice.innerHTML = formatModalNotice(groupData);
         elModalUpdated.textContent = `更新日期：${groupData.updated}`;
 
         if (!rows.length) {
@@ -1195,7 +1253,7 @@
             `;
           }
 
-          const rolesHtml = ROLE_FIELDS.map((f, fIdx) => {
+          const rolesHtml = getRoleFields(row).map((f, fIdx) => {
             const val = row[f.key];
             const empty = isEmptyVal(val);
             const isMe = activeName && String(val || '').trim() === activeName;
@@ -1214,7 +1272,7 @@
 
           const infoHtml = `
             <div class="shrink-0 flex flex-wrap gap-1.5">
-              ${INFO_FIELDS.map((f, iIdx) => {
+              ${getInfoFields(row).map((f, iIdx) => {
                 const rawVal = String(row[f.key] || '').trim();
                 const val = rawVal === '-' ? '' : rawVal;
                 const isMe = activeName && f.key === '批核導師/助導' && val === activeName;
@@ -1230,8 +1288,9 @@
             </div>
           `;
 
-          const noticeFooterHtml = groupData.notice
-            ? `<div class="shrink-0 text-[11px] sm:text-[12px] font-bold opacity-75 text-center px-2 pt-0.5 leading-snug">📌 ${escapeHtml(groupData.notice).replace(/\n/g, '<br>')}</div>`
+          const rowNotice = getNoticeForRow(groupData, row);
+          const noticeFooterHtml = rowNotice
+            ? `<div class="shrink-0 text-[11px] sm:text-[12px] font-bold opacity-75 text-center px-2 pt-0.5 leading-snug">📌 ${escapeHtml(rowNotice).replace(/\n/g, '<br>')}</div>`
             : '';
 
           return `
