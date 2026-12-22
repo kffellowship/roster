@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#ff6b9d" />
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
@@ -132,11 +132,11 @@
     @keyframes popGlow {
       0%, 100% {
         transform: scale(1);
-        box-shadow: 0 0 0 3px #f59e0b, 0 8px 20px -4px rgba(245, 158, 11, 0.45);
+        box-shadow: 0 0 0 2.5px #f59e0b, 0 6px 16px -4px rgba(245, 158, 11, 0.45);
       }
       50% {
-        transform: scale(1.02);
-        box-shadow: 0 0 0 4px #fbbf24, 0 10px 24px -2px rgba(245, 158, 11, 0.65);
+        transform: scale(1.01);
+        box-shadow: 0 0 0 3.5px #fbbf24, 0 8px 20px -2px rgba(245, 158, 11, 0.6);
       }
     }
 
@@ -145,6 +145,7 @@
       color: #422006 !important;
       border-color: #f59e0b !important;
       animation: popGlow 1.8s ease-in-out infinite;
+      position: relative;
       z-index: 2;
     }
 
@@ -227,8 +228,20 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-bottom: 2px;
+      gap: 8px;
+      padding: 6px 6px 10px;
+    }
+
+    .app-header {
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-left: max(10px, env(safe-area-inset-left));
+      padding-right: max(10px, env(safe-area-inset-right));
+    }
+
+    .app-footer {
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
     }
 
     @media (min-width: 480px) {
@@ -236,10 +249,17 @@
         padding: 6px 14px 8px;
       }
       .bento-grid {
-        gap: 8px;
+        gap: 10px;
       }
       .slide-scroll-area {
-        gap: 8px;
+        gap: 10px;
+        padding: 6px 8px 12px;
+      }
+    }
+
+    @media (min-width: 640px) {
+      .bento-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
   </style>
@@ -247,7 +267,7 @@
 <body class="theme-yangguang flex flex-col">
 
   <!-- 頂部精簡浮動控制列 -->
-  <header class="shrink-0 z-20 px-2.5 sm:px-3 pt-2 pb-1 flex flex-col gap-1.5 max-w-[600px] w-full mx-auto">
+  <header class="app-header shrink-0 z-20 pb-1 flex flex-col gap-1.5 max-w-[600px] md:max-w-[760px] lg:max-w-[920px] w-full mx-auto">
     <!-- 第一列：標題、主題按鈕、視圖切換 -->
     <div class="glass-bar rounded-[18px] p-1 border border-white/90 shadow-sm flex items-center justify-between gap-1.5">
       <div class="flex items-center gap-1 pl-1.5 shrink-0">
@@ -309,7 +329,7 @@
   </header>
 
   <!-- 中央全螢幕滑動 Bento Grid 區 -->
-  <main class="flex-1 min-h-0 w-full max-w-[600px] mx-auto relative">
+  <main class="flex-1 min-h-0 w-full max-w-[600px] md:max-w-[760px] lg:max-w-[920px] mx-auto relative">
     <div id="track" class="carousel-track no-scrollbar"></div>
     <!-- 個人全部事奉獨立頁面排版 -->
     <div id="myRosterView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
@@ -322,7 +342,7 @@
           ← 返回卡片
         </button>
       </div>
-      <div id="myRosterViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 gap-2 pb-2 no-scrollbar content-start"></div>
+      <div id="myRosterViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 pb-3 no-scrollbar content-start"></div>
     </div>
     <!-- 全月總覽獨立頁面排版 -->
     <div id="monthView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
@@ -335,12 +355,12 @@
           ← 返回卡片
         </button>
       </div>
-      <div id="monthViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 gap-2 pb-2 no-scrollbar content-start"></div>
+      <div id="monthViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 pb-3 no-scrollbar content-start"></div>
     </div>
   </main>
 
   <!-- 底部浮動導航與提醒按鈕 -->
-  <footer class="shrink-0 z-20 px-3 pt-1.5 pb-3 max-w-[600px] w-full mx-auto">
+  <footer class="app-footer shrink-0 z-20 pt-1.5 max-w-[600px] md:max-w-[760px] lg:max-w-[920px] w-full mx-auto">
     <div class="glass-bar rounded-[22px] px-3 py-2 border border-white/90 shadow-sm flex items-center justify-between gap-2">
       <button id="prevBtn" type="button" aria-label="上一日"
         class="w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed">
@@ -349,7 +369,7 @@
 
       <div class="flex-1 flex flex-col items-center gap-1 min-w-0">
         <div id="pageCount" class="text-[12px] font-black text-slate-600 tracking-wide">1 / 1</div>
-        <div id="dots" class="flex items-center justify-center gap-2 flex-wrap max-w-full px-1.5 py-1"></div>
+        <div id="dots" class="flex items-center justify-center gap-2 flex-wrap max-w-full px-2 py-1.5"></div>
       </div>
 
       <button id="nextBtn" type="button" aria-label="下一日"
@@ -631,11 +651,12 @@
         { key: '備註', icon: '📝', label: '備註' }
       ];
 
+      const savedGroup = localStorage.getItem('roster_group');
       const state = {
-        group: 'yangguang',
+        group: (savedGroup === 'yangguang' || savedGroup === 'mission') ? savedGroup : 'yangguang',
         dayFilter: 'all',
         period: '1112',
-        selectedName: '',
+        selectedName: localStorage.getItem('roster_selected_name') || '',
         currentIndex: 0,
         viewMode: 'cards',
         themePref: localStorage.getItem('roster_theme_pref') || 'auto'
@@ -1097,15 +1118,11 @@
       function renderNameFilter(rows) {
         const names = collectNames(rows);
         const prev = state.selectedName;
+        const options = prev && !names.includes(prev) ? [prev, ...names] : names;
         elNameSelect.innerHTML = '<option value="">🔍 高亮我的名字（全部顯示）</option>' +
-          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+          options.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
 
-        if (prev && names.includes(prev)) {
-          elNameSelect.value = prev;
-        } else {
-          elNameSelect.value = '';
-          if (prev && !names.includes(prev)) state.selectedName = '';
-        }
+        elNameSelect.value = prev || '';
 
         const activeName = state.selectedName;
         if (!activeName) {
@@ -1323,6 +1340,7 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.group = btn.dataset.group;
+          localStorage.setItem('roster_group', state.group);
           state.currentIndex = findNearestWeekendIndex(getFilteredRows());
           render();
         });
@@ -1347,6 +1365,11 @@
 
       elNameSelect.addEventListener('change', () => {
         state.selectedName = elNameSelect.value;
+        if (state.selectedName) {
+          localStorage.setItem('roster_selected_name', state.selectedName);
+        } else {
+          localStorage.removeItem('roster_selected_name');
+        }
         render();
         if (state.selectedName) {
           const firstMatch = getFilteredRows().findIndex(r => rowContainsName(r, state.selectedName));
@@ -1356,8 +1379,18 @@
 
       elClearFilter.addEventListener('click', () => {
         state.selectedName = '';
+        localStorage.removeItem('roster_selected_name');
         state.viewMode = 'cards';
         render();
+      });
+
+      // 視窗尺寸改變／手機旋轉時重新對齊目前卡片
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          goToIndex(state.currentIndex, false);
+        }, 80);
       });
 
       elMyAllBtnInline.addEventListener('click', openMyRosterModal);
