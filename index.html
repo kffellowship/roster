@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#ff6b9d" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>團契事奉表 Lollipop Bento 雙主題預覽</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    /* 全局字體與全螢幕基礎設定 */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* 兩套截然不同的主題背景：揚光（溫暖陽光糖果）與 使命（清新薄荷海洋） */
+    body.theme-yangguang {
+      background: linear-gradient(135deg, #fff0f5 0%, #fff7ed 45%, #fefce8 100%);
+      color: #3b1d2a;
+    }
+
+    body.theme-mission {
+      background: linear-gradient(135deg, #ecfeff 0%, #eef2ff 45%, #f0fdf4 100%);
+      color: #0f2c3f;
+    }
+
+    body.theme-lollipop {
+      background: linear-gradient(135deg, #ffe4f1 0%, #fef9c3 35%, #e0f2fe 70%, #f3e8ff 100%);
+      color: #3b0764;
+    }
+
+    body.theme-berry {
+      background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #ede9fe 100%);
+      color: #2e1065;
+    }
+
+    body.theme-matcha {
+      background: linear-gradient(135deg, #f0fdf4 0%, #fefce8 55%, #ecfccb 100%);
+      color: #14532d;
+    }
+
+    body.theme-sunset {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffedd5 50%, #fef3c7 100%);
+      color: #431407;
+    }
+
+    body.theme-mocha {
+      background: linear-gradient(135deg, #1e1e2e 0%, #181825 55%, #11111b 100%);
+      color: #cdd6f4;
+    }
+
+    /* 玻璃擬態頂部與底部列 */
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    body.theme-mocha .glass-bar {
+      background: rgba(30, 30, 46, 0.88);
+      border-color: rgba(137, 180, 250, 0.22) !important;
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha #nameSelect,
+    body.theme-mocha #clearFilterBtn,
+    body.theme-mocha #infoBtn {
+      background: rgba(49, 50, 68, 0.92);
+      border-color: rgba(147, 153, 178, 0.3);
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha #pageCount {
+      color: #bac2de;
+    }
+
+    body.theme-mocha .modal-card {
+      background: #1e1e2e;
+      border-color: #45475a;
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha .modal-notice {
+      background: rgba(249, 226, 175, 0.12);
+      border-color: rgba(249, 226, 175, 0.35);
+      color: #f9e2af;
+    }
+
+    body.theme-mocha .info-tile {
+      background: rgba(49, 50, 68, 0.92);
+      border-color: rgba(137, 180, 250, 0.25);
+      color: #cdd6f4;
+    }
+
+    /* 糖果立體陰影 */
+    .candy-shadow {
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.14), 0 3px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .tile-shadow {
+      box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.09), 0 2px 0 rgba(0, 0, 0, 0.04);
+    }
+
+    /* 隱藏捲軸 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 個人高亮發光動畫 */
+    @keyframes popGlow {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 3px #f59e0b, 0 8px 20px -4px rgba(245, 158, 11, 0.45);
+      }
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 0 4px #fbbf24, 0 10px 24px -2px rgba(245, 158, 11, 0.65);
+      }
+    }
+
+    .is-me-tile {
+      background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+      color: #422006 !important;
+      border-color: #f59e0b !important;
+      animation: popGlow 1.8s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    /* 最近聚會漂浮徽章 */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .float-badge {
+      animation: gentleFloat 2.2s ease-in-out infinite;
+    }
+
+    /* 水平滑動軌道 */
+    .carousel-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      height: 100%;
+      width: 100%;
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: center;
+      padding: 4px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* 流動字體與手機自適應（320px–430px 優先，平板/桌面自動放大） */
+    .fluid-event-title {
+      font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .fluid-role-label {
+      font-size: clamp(0.7rem, 2.9vw, 0.85rem);
+      line-height: 1.15;
+    }
+
+    .fluid-role-value {
+      font-size: clamp(0.95rem, 4.2vw, 1.35rem);
+      line-height: 1.15;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
+    .fluid-pill {
+      font-size: clamp(0.75rem, 3.2vw, 0.9rem);
+      padding: 6px 8px;
+      white-space: nowrap;
+    }
+
+    .fluid-info-text {
+      font-size: clamp(0.75rem, 3.2vw, 0.9rem);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .bento-grid > * {
+      min-width: 0;
+    }
+
+    .slide-scroll-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+
+    @media (min-width: 480px) {
+      .carousel-slide {
+        padding: 6px 14px 8px;
+      }
+      .bento-grid {
+        gap: 8px;
+      }
+      .slide-scroll-area {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body class="theme-yangguang flex flex-col">
+
+  <!-- 頂部精簡浮動控制列 -->
+  <header class="shrink-0 z-20 px-2.5 sm:px-3 pt-2 pb-1 flex flex-col gap-1.5 max-w-[600px] w-full mx-auto">
+    <!-- 第一列：標題、主題按鈕、視圖切換 -->
+    <div class="glass-bar rounded-[18px] p-1 border border-white/90 shadow-sm flex items-center justify-between gap-1.5">
+      <div class="flex items-center gap-1 pl-1.5 shrink-0">
+        <span class="text-lg sm:text-xl" id="brandIcon">🍭</span>
+        <span class="font-black text-[14px] sm:text-[15px] tracking-tight whitespace-nowrap" id="brandTitle">事奉表</span>
+      </div>
+      <div class="flex items-center gap-1 min-w-0">
+        <button id="themeBtn" type="button" aria-label="切換配色主題" title="切換配色主題"
+          class="shrink-0 w-8 h-8 rounded-[10px] bg-black/5 flex items-center justify-center text-[16px] active:scale-90 transition">
+          🎨
+        </button>
+        <div class="flex items-center gap-1 bg-black/5 p-0.5 rounded-[13px] min-w-0" role="tablist" aria-label="切換視圖">
+          <button type="button" data-group="yangguang" data-day="all" role="tab" aria-selected="true"
+            class="tab-btn fluid-pill rounded-[10px] font-black tracking-tight transition-all duration-200">
+            ☀️ 揚光
+          </button>
+          <button type="button" data-group="mission" data-day="all" role="tab" aria-selected="false"
+            class="tab-btn fluid-pill rounded-[10px] font-black tracking-tight transition-all duration-200">
+            🌊 使命
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第二列：11-12 / 1-2 月份切換 + 週六家會/週日團契 + 個人高亮篩選 -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <div class="glass-bar shrink-0 rounded-[13px] p-0.5 border border-white/90 shadow-sm flex items-center gap-0.5 bg-black/5" role="tablist" aria-label="切換月份">
+        <button type="button" data-period="1112" class="period-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap">
+          11-12
+        </button>
+        <button type="button" data-period="0102" class="period-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap">
+          1-2
+        </button>
+      </div>
+      <div class="glass-bar shrink-0 rounded-[13px] p-0.5 border border-white/90 shadow-sm flex items-center gap-0.5 bg-black/5" role="tablist" aria-label="切換聚會">
+        <button type="button" data-day="sat" class="day-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap">
+          週六家會
+        </button>
+        <button type="button" data-day="sun" class="day-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap">
+          週日團契
+        </button>
+      </div>
+      <select id="nameSelect" aria-label="高亮我的名字"
+        class="glass-bar flex-1 min-w-[110px] h-9 rounded-[13px] border border-white/90 shadow-sm px-2.5 text-[13px] font-bold text-slate-800 outline-none">
+        <option value="">🔍 高亮我的名字</option>
+      </select>
+      <button id="myAllBtnInline" type="button"
+        class="hidden shrink-0 h-9 px-2.5 rounded-[13px] bg-amber-400 text-amber-950 border border-amber-300 shadow-sm text-[12px] font-black active:scale-95 transition whitespace-nowrap">
+        📋 全部
+      </button>
+      <button id="clearFilterBtn" type="button"
+        class="glass-bar shrink-0 h-9 px-2.5 rounded-[13px] border border-white/90 shadow-sm text-[12px] font-black text-slate-600 active:scale-95 transition whitespace-nowrap">
+        清除
+      </button>
+    </div>
+
+    <!-- 個人事奉快速跳轉膠囊 -->
+    <div id="jumpBar" class="hidden items-center gap-1.5 overflow-x-auto px-1 py-1 no-scrollbar"></div>
+  </header>
+
+  <!-- 中央全螢幕滑動 Bento Grid 區 -->
+  <main class="flex-1 min-h-0 w-full max-w-[600px] mx-auto relative">
+    <div id="track" class="carousel-track no-scrollbar"></div>
+    <!-- 個人全部事奉獨立頁面排版 -->
+    <div id="myRosterView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-1">
+        <h2 id="myRosterViewTitle" class="text-[16px] sm:text-[18px] font-black flex items-center gap-1.5 truncate">
+          <span>📋</span> 我的全部事奉
+        </h2>
+        <button id="backToCardsBtn" type="button"
+          class="shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition">
+          ← 返回卡片
+        </button>
+      </div>
+      <div id="myRosterViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 gap-2 pb-2 no-scrollbar content-start"></div>
+    </div>
+    <!-- 全月總覽獨立頁面排版 -->
+    <div id="monthView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-1">
+        <h2 id="monthViewTitle" class="text-[16px] sm:text-[18px] font-black flex items-center gap-1.5 truncate">
+          <span>🗓️</span> 全月總覽
+        </h2>
+        <button id="backFromMonthBtn" type="button"
+          class="shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition">
+          ← 返回卡片
+        </button>
+      </div>
+      <div id="monthViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 gap-2 pb-2 no-scrollbar content-start"></div>
+    </div>
+  </main>
+
+  <!-- 底部浮動導航與提醒按鈕 -->
+  <footer class="shrink-0 z-20 px-3 pt-1.5 pb-3 max-w-[600px] w-full mx-auto">
+    <div class="glass-bar rounded-[22px] px-3 py-2 border border-white/90 shadow-sm flex items-center justify-between gap-2">
+      <button id="prevBtn" type="button" aria-label="上一日"
+        class="w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed">
+        ‹
+      </button>
+
+      <div class="flex-1 flex flex-col items-center gap-1 min-w-0">
+        <div id="pageCount" class="text-[12px] font-black text-slate-600 tracking-wide">1 / 1</div>
+        <div id="dots" class="flex items-center justify-center gap-2 flex-wrap max-w-full px-1.5 py-1"></div>
+      </div>
+
+      <button id="nextBtn" type="button" aria-label="下一日"
+        class="w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed">
+        ›
+      </button>
+
+      <button id="monthViewBtn" type="button" aria-label="全月總覽" title="全月總覽"
+        class="w-10 h-10 rounded-full bg-white text-slate-700 border-2 border-slate-200 text-[16px] font-black flex items-center justify-center shadow-sm active:scale-90 transition">
+        🗓️
+      </button>
+
+      <button id="infoBtn" type="button" aria-label="提醒事項"
+        class="w-10 h-10 rounded-full bg-white text-slate-700 border-2 border-slate-200 text-[16px] font-black flex items-center justify-center shadow-sm active:scale-90 transition">
+        i
+      </button>
+    </div>
+  </footer>
+
+  <!-- 提醒事項彈跳視窗（取代 alert） -->
+  <div id="infoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-[26px] max-w-[360px] w-full p-5 shadow-2xl border-2 border-white flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-black flex items-center gap-2">
+          <span>📌</span> 提醒事項與資料說明
+        </h2>
+        <button id="closeModalBtn" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+      <div id="modalNotice" class="modal-notice text-[14px] leading-relaxed text-slate-700 bg-amber-50 border border-amber-200 rounded-[16px] p-3.5 font-medium"></div>
+      <div id="modalUpdated" class="text-[12px] font-bold text-slate-400 text-right"></div>
+      <button id="modalOkBtn" type="button"
+        class="w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition">
+        明白！
+      </button>
+    </div>
+  </div>
+
+  <!-- 主題選擇器底部抽屜 -->
+  <div id="themeModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-t-[28px] sm:rounded-[28px] max-w-[440px] w-full p-5 shadow-2xl border-2 border-white flex flex-col gap-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-black flex items-center gap-2">
+          <span>🎨</span> 選擇配色主題
+        </h2>
+        <button id="closeThemeModalBtn" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+      <div id="themeGrid" class="grid grid-cols-2 gap-2.5"></div>
+      <p class="text-[11px] font-bold text-slate-400 text-center">選擇會自動儲存在你的裝置上 ✨</p>
+    </div>
+  </div>
+
+  <!-- 個人兩個月全部事奉總覽彈跳視窗 -->
+  <div id="myRosterModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/45 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-t-[28px] sm:rounded-[28px] max-w-[440px] w-full max-h-[82dvh] p-5 shadow-2xl border-2 border-white flex flex-col gap-3">
+      <div class="flex items-center justify-between shrink-0">
+        <h2 id="myRosterTitle" class="text-[18px] font-black flex items-center gap-2">
+          <span>📋</span> 我的全部事奉
+        </h2>
+        <button id="closeMyRosterBtn" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+      <div id="myRosterList" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2 pr-0.5 no-scrollbar"></div>
+      <button id="myRosterOkBtn" type="button"
+        class="shrink-0 w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition">
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- 所有 JavaScript 程式碼與資料嚴格封裝於此單一 <script> 標籤內 -->
+  <script>
+    (function () {
+      'use strict';
+
+      const YEAR_HINT = 2027;
+      // 預留 Google Sheet CSV 發布連結，對應 4 個雙月分頁（每個分頁含 A1:N11 週日團契 與 A15:N25 週六家會）
+      const CONFIG = {
+        csvUrls: {
+          yangguang_1112: '',
+          yangguang_0102: '',
+          mission_1112: '',
+          mission_0102: ''
+        }
+      };
+
+      // 兩套截然不同的糖果配色主題
+      const THEMES = {
+        yangguang: {
+          bodyClass: 'theme-yangguang',
+          brandIcon: '☀️',
+          brandTitle: '揚光事奉表',
+          activeTab: 'bg-gradient-to-r from-rose-500 to-orange-400 text-white shadow-sm',
+          inactiveTab: 'text-rose-900/70 hover:text-rose-900',
+          prevBtn: 'bg-gradient-to-br from-rose-500 to-pink-500',
+          nextBtn: 'bg-gradient-to-br from-orange-400 to-amber-500',
+          modalBtn: 'bg-gradient-to-r from-rose-500 to-orange-400',
+          dotActive: 'bg-rose-500',
+          dotInactive: 'bg-rose-200',
+          heroGradients: [
+            'from-rose-500 via-pink-500 to-orange-400',
+            'from-orange-500 via-amber-400 to-yellow-400',
+            'from-pink-500 via-rose-400 to-amber-400'
+          ],
+          tilePalettes: [
+            'bg-rose-100 border-rose-300 text-rose-950',
+            'bg-orange-100 border-orange-300 text-orange-950',
+            'bg-amber-100 border-amber-300 text-amber-950',
+            'bg-pink-100 border-pink-300 text-pink-950',
+            'bg-yellow-100 border-yellow-300 text-yellow-950'
+          ]
+        },
+        mission: {
+          bodyClass: 'theme-mission',
+          brandIcon: '🌊',
+          brandTitle: '使命事奉表',
+          activeTab: 'bg-gradient-to-r from-sky-500 to-teal-400 text-white shadow-sm',
+          inactiveTab: 'text-sky-900/70 hover:text-sky-900',
+          prevBtn: 'bg-gradient-to-br from-sky-500 to-blue-500',
+          nextBtn: 'bg-gradient-to-br from-teal-400 to-emerald-500',
+          modalBtn: 'bg-gradient-to-r from-sky-500 to-teal-400',
+          dotActive: 'bg-sky-500',
+          dotInactive: 'bg-sky-200',
+          heroGradients: [
+            'from-sky-500 via-cyan-500 to-teal-400',
+            'from-indigo-500 via-sky-500 to-cyan-400',
+            'from-teal-500 via-emerald-400 to-sky-400'
+          ],
+          tilePalettes: [
+            'bg-sky-100 border-sky-300 text-sky-950',
+            'bg-teal-100 border-teal-300 text-teal-950',
+            'bg-indigo-100 border-indigo-300 text-indigo-950',
+            'bg-emerald-100 border-emerald-300 text-emerald-950',
+            'bg-cyan-100 border-cyan-300 text-cyan-950'
+          ]
+        },
+        lollipop: {
+          bodyClass: 'theme-lollipop',
+          brandIcon: '🍭',
+          brandTitle: '棒棒糖事奉表',
+          activeTab: 'bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 text-white shadow-sm',
+          inactiveTab: 'text-fuchsia-900/70 hover:text-fuchsia-900',
+          prevBtn: 'bg-gradient-to-br from-pink-500 to-fuchsia-500',
+          nextBtn: 'bg-gradient-to-br from-sky-400 to-violet-500',
+          modalBtn: 'bg-gradient-to-r from-pink-500 to-violet-500',
+          dotActive: 'bg-fuchsia-500',
+          dotInactive: 'bg-fuchsia-200',
+          heroGradients: [
+            'from-pink-500 via-fuchsia-500 to-purple-500',
+            'from-sky-400 via-cyan-400 to-emerald-400',
+            'from-amber-400 via-orange-400 to-pink-500'
+          ],
+          tilePalettes: [
+            'bg-pink-100 border-pink-300 text-pink-950',
+            'bg-yellow-100 border-yellow-300 text-yellow-950',
+            'bg-sky-100 border-sky-300 text-sky-950',
+            'bg-purple-100 border-purple-300 text-purple-950',
+            'bg-orange-100 border-orange-300 text-orange-950'
+          ]
+        },
+        berry: {
+          bodyClass: 'theme-berry',
+          brandIcon: '🫐',
+          brandTitle: '莓果薰衣草',
+          activeTab: 'bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-sm',
+          inactiveTab: 'text-purple-900/70 hover:text-purple-900',
+          prevBtn: 'bg-gradient-to-br from-purple-600 to-indigo-500',
+          nextBtn: 'bg-gradient-to-br from-pink-500 to-purple-500',
+          modalBtn: 'bg-gradient-to-r from-purple-600 to-pink-500',
+          dotActive: 'bg-purple-600',
+          dotInactive: 'bg-purple-200',
+          heroGradients: [
+            'from-purple-600 via-fuchsia-500 to-pink-500',
+            'from-indigo-600 via-purple-500 to-fuchsia-400',
+            'from-rose-500 via-pink-500 to-purple-500'
+          ],
+          tilePalettes: [
+            'bg-purple-100 border-purple-300 text-purple-950',
+            'bg-fuchsia-100 border-fuchsia-300 text-fuchsia-950',
+            'bg-pink-100 border-pink-300 text-pink-950',
+            'bg-indigo-100 border-indigo-300 text-indigo-950',
+            'bg-violet-100 border-violet-300 text-violet-950'
+          ]
+        },
+        matcha: {
+          bodyClass: 'theme-matcha',
+          brandIcon: '🍵',
+          brandTitle: '抹茶奶霜',
+          activeTab: 'bg-gradient-to-r from-emerald-600 to-lime-500 text-white shadow-sm',
+          inactiveTab: 'text-emerald-900/70 hover:text-emerald-900',
+          prevBtn: 'bg-gradient-to-br from-emerald-600 to-green-500',
+          nextBtn: 'bg-gradient-to-br from-lime-500 to-amber-500',
+          modalBtn: 'bg-gradient-to-r from-emerald-600 to-lime-500',
+          dotActive: 'bg-emerald-600',
+          dotInactive: 'bg-emerald-200',
+          heroGradients: [
+            'from-emerald-600 via-green-500 to-lime-500',
+            'from-teal-600 via-emerald-500 to-green-400',
+            'from-lime-600 via-green-500 to-amber-400'
+          ],
+          tilePalettes: [
+            'bg-emerald-100 border-emerald-300 text-emerald-950',
+            'bg-lime-100 border-lime-300 text-lime-950',
+            'bg-green-100 border-green-300 text-green-950',
+            'bg-amber-50 border-amber-300 text-amber-950',
+            'bg-teal-100 border-teal-300 text-teal-950'
+          ]
+        },
+        sunset: {
+          bodyClass: 'theme-sunset',
+          brandIcon: '🌅',
+          brandTitle: '日落蜜桃',
+          activeTab: 'bg-gradient-to-r from-orange-500 to-rose-500 text-white shadow-sm',
+          inactiveTab: 'text-orange-950/70 hover:text-orange-950',
+          prevBtn: 'bg-gradient-to-br from-rose-500 to-orange-500',
+          nextBtn: 'bg-gradient-to-br from-amber-500 to-orange-500',
+          modalBtn: 'bg-gradient-to-r from-orange-500 to-rose-500',
+          dotActive: 'bg-orange-500',
+          dotInactive: 'bg-orange-200',
+          heroGradients: [
+            'from-orange-500 via-coral-500 to-rose-500',
+            'from-amber-500 via-orange-500 to-red-400',
+            'from-rose-500 via-pink-500 to-amber-400'
+          ],
+          tilePalettes: [
+            'bg-orange-100 border-orange-300 text-orange-950',
+            'bg-rose-100 border-rose-300 text-rose-950',
+            'bg-amber-100 border-amber-300 text-amber-950',
+            'bg-red-100 border-red-300 text-red-950',
+            'bg-yellow-100 border-yellow-300 text-yellow-950'
+          ]
+        },
+        mocha: {
+          bodyClass: 'theme-mocha',
+          brandIcon: '🌙',
+          brandTitle: '夜間貓咪',
+          activeTab: 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white shadow-sm',
+          inactiveTab: 'text-slate-300 hover:text-white',
+          prevBtn: 'bg-gradient-to-br from-indigo-500 to-blue-500',
+          nextBtn: 'bg-gradient-to-br from-purple-500 to-pink-500',
+          modalBtn: 'bg-gradient-to-r from-indigo-500 to-purple-500',
+          dotActive: 'bg-indigo-400',
+          dotInactive: 'bg-slate-600',
+          heroGradients: [
+            'from-indigo-600 via-purple-600 to-pink-600',
+            'from-slate-700 via-indigo-600 to-sky-600',
+            'from-violet-600 via-fuchsia-600 to-rose-600'
+          ],
+          tilePalettes: [
+            'bg-[#313244] border-[#89b4fa]/40 text-[#cdd6f4]',
+            'bg-[#313244] border-[#cba6f7]/40 text-[#cdd6f4]',
+            'bg-[#313244] border-[#a6e3a1]/40 text-[#cdd6f4]',
+            'bg-[#313244] border-[#f9e2af]/40 text-[#cdd6f4]',
+            'bg-[#313244] border-[#f38ba8]/40 text-[#cdd6f4]'
+          ]
+        }
+      };
+
+      const THEME_OPTIONS = [
+        { key: 'auto', name: '預設雙色', sub: '揚光暖陽 / 使命海洋', icon: '✨', swatches: ['#f43f5e', '#fb923c', '#0ea5e9', '#14b8a6'] },
+        { key: 'lollipop', name: '棒棒糖', sub: '繽紛馬卡龍糖果色', icon: '🍭', swatches: ['#ec4899', '#facc15', '#38bdf8', '#c084fc'] },
+        { key: 'berry', name: '莓果薰衣草', sub: '溫柔紫莓高對比', icon: '🫐', swatches: ['#9333ea', '#e879f9', '#f472b6', '#818cf8'] },
+        { key: 'matcha', name: '抹茶奶霜', sub: '療癒綠意與蜂蜜', icon: '🍵', swatches: ['#059669', '#84cc16', '#fde047', '#2dd4bf'] },
+        { key: 'sunset', name: '日落蜜桃', sub: '暖橘珊瑚夕陽色', icon: '🌅', swatches: ['#f97316', '#fb7185', '#fbbf24', '#ef4444'] },
+        { key: 'mocha', name: '夜間貓咪', sub: '護眼深色粉彩', icon: '🌙', swatches: ['#1e1e2e', '#89b4fa', '#cba6f7', '#a6e3a1'] }
+      ];
+
+      const INFO_FIELDS = [
+        { key: '領詩詩歌', icon: '🎵', label: '領詩詩歌' },
+        { key: '批核導師/助導', icon: '✅', label: '批核導師/助導' },
+        { key: '團契詩歌', icon: '🎼', label: '團契詩歌' },
+        { key: '備註', icon: '📝', label: '備註' }
+      ];
+
+      const state = {
+        group: 'yangguang',
+        dayFilter: 'all',
+        period: '1112',
+        selectedName: '',
+        currentIndex: 0,
+        viewMode: 'cards',
+        themePref: localStorage.getItem('roster_theme_pref') || 'auto'
+      };
+
+      // DOM 元素參考
+      const elBrandIcon = document.getElementById('brandIcon');
+      const elBrandTitle = document.getElementById('brandTitle');
+      const elThemeBtn = document.getElementById('themeBtn');
+      const elThemeModal = document.getElementById('themeModal');
+      const elCloseThemeModal = document.getElementById('closeThemeModalBtn');
+      const elThemeGrid = document.getElementById('themeGrid');
+      const elNameSelect = document.getElementById('nameSelect');
+      const elMyAllBtnInline = document.getElementById('myAllBtnInline');
+      const elClearFilter = document.getElementById('clearFilterBtn');
+      const elJumpBar = document.getElementById('jumpBar');
+      const elTrack = document.getElementById('track');
+      const elPrev = document.getElementById('prevBtn');
+      const elNext = document.getElementById('nextBtn');
+      const elPageCount = document.getElementById('pageCount');
+      const elDots = document.getElementById('dots');
+      const elMonthViewBtn = document.getElementById('monthViewBtn');
+      const elInfoBtn = document.getElementById('infoBtn');
+      const elInfoModal = document.getElementById('infoModal');
+      const elCloseModal = document.getElementById('closeModalBtn');
+      const elModalNotice = document.getElementById('modalNotice');
+      const elModalUpdated = document.getElementById('modalUpdated');
+      const elModalOk = document.getElementById('modalOkBtn');
+      const elMyRosterModal = document.getElementById('myRosterModal');
+      const elMyRosterTitle = document.getElementById('myRosterTitle');
+      const elMyRosterList = document.getElementById('myRosterList');
+      const elCloseMyRoster = document.getElementById('closeMyRosterBtn');
+      const elMyRosterOk = document.getElementById('myRosterOkBtn');
+      const elMyRosterView = document.getElementById('myRosterView');
+      const elMyRosterViewTitle = document.getElementById('myRosterViewTitle');
+      const elMyRosterViewList = document.getElementById('myRosterViewList');
+      const elBackToCardsBtn = document.getElementById('backToCardsBtn');
+      const elMonthView = document.getElementById('monthView');
+      const elMonthViewTitle = document.getElementById('monthViewTitle');
+      const elMonthViewList = document.getElementById('monthViewList');
+      const elBackFromMonthBtn = document.getElementById('backFromMonthBtn');
+
+      const ROLE_FIELDS = [
+        { key: '負責人1', icon: '👑', label: '負責人 1' },
+        { key: '負責人2', icon: '🤝', label: '負責人 2' },
+        { key: '領詩1', icon: '🎤', label: '領詩 1' },
+        { key: '領詩2', icon: '🎶', label: '領詩 2' },
+        { key: 'PPT', icon: '💻', label: 'PPT' },
+        { key: '司琴', icon: '🎹', label: '司琴' },
+        { key: '司結', icon: '🎸', label: '司結' },
+        { key: '司鼓', icon: '🥁', label: '司鼓' },
+        { key: '音響1', icon: '🔊', label: '音響 1' },
+        { key: '音響2', icon: '🎧', label: '音響 2' }
+      ];
+
+      const WEEKDAY_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+
+      // 內建 4 套雙月預設資料（揚光 11-12/1-2、使命 11-12/1-2；週日 A1:N11 團契 + 週六 A15:N25 家會）
+      const ROSTER_DATA = {
+        yangguang: {
+          title: '2026年11-12月及2027年1-2月揚光之家',
+          notice: '領詩請於3個禮拜前交詩歌，並請相關導師／助導批核。\n\n※ 資料對應：每個雙月分頁上方 (A1:N11) 為週日「團契」，下方 (A15:N25) 為週六「家會」；11-12月沒有的新欄位已留空。',
+          updated: '2026/12/19',
+          rows: [
+            // --- 揚光 11-12月 (週日 A1:N11 + 週六 A15:N25) ---
+            { '日期': '11月1日', '家會名稱': '你嘅嘢即係我嘅嘢', '負責人1': 'Kai', '負責人2': '子健', '領詩1': '劉俊', '領詩2': '-', 'PPT': 'Elsa', '司琴': '-', '司結': '瑞安', '司鼓': '-', '音響1': '紫鈴', '音響2': '-', '領詩詩歌': '兵歌', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '11月8日', '家會名稱': '小小的宇宙', '負責人1': '瑞安', '負責人2': '凱嵐', '領詩1': '晴晴', '領詩2': '-', 'PPT': 'Juno', '司琴': '-', '司結': '靖熹', '司鼓': '-', '音響1': 'Betty', '音響2': '-', '領詩詩歌': '我已得自由', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '11月15日', '家會名稱': '同餅相連', '負責人1': '靖熹', '負責人2': 'Betty', '領詩1': 'Juno', '領詩2': '-', 'PPT': '雋彥', '司琴': '紫鈴', '司結': '-', '司鼓': '-', '音響1': '碩仔', '音響2': '-', '領詩詩歌': '勇敢走出去', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '11月22日', '家會名稱': '堅固的石仔', '負責人1': '偉祥', '負責人2': 'Elsa', '領詩1': '靖熹', '領詩2': '-', 'PPT': '碩仔', '司琴': 'Tissue', '司結': '-', '司鼓': '-', '音響1': '劉俊', '音響2': '-', '領詩詩歌': '愛我的神很愛你', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '11月29日', '家會名稱': '「狸」想救世界', '負責人1': '晴晴', '負責人2': '凱嵐', '領詩1': '瑞安', '領詩2': 'Betty', 'PPT': '子健', '司琴': '-', '司結': '碩仔', '司鼓': '-', '音響1': 'Kai', '音響2': '-', '領詩詩歌': '與你同行', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '12月6日', '家會名稱': '「狸」已成人', '負責人1': '紫鈴', '負責人2': '雋彥', '領詩1': 'Tissue', '領詩2': '子健', 'PPT': 'Juno', '司琴': '瑞安', '司結': '晴晴', '司鼓': '-', '音響1': '偉祥', '音響2': '-', '領詩詩歌': '彌賽亞降臨', '批核導師/助導': 'Tissue', '團契詩歌': '', '備註': '' },
+            { '日期': '12月13日', '家會名稱': '「狸」想成真', '負責人1': '碩仔', '負責人2': 'Juno', '領詩1': '晴晴', '領詩2': '-', 'PPT': '凱嵐', '司琴': '-', '司結': '偉祥', '司鼓': '-', '音響1': 'Betty', '音響2': '-', '領詩詩歌': '聖誕願望', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '12月19日', '家會名稱': '聖誕前夕家會預備', '負責人1': '劉俊', '負責人2': '凱嵐', '領詩1': '晴晴', '領詩2': '-', 'PPT': 'Elsa', '司琴': '瑞安', '司結': '-', '司鼓': '-', '音響1': '偉祥', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月20日', '家會名稱': '「狸」想過聖誕佈道會', '負責人1': '業航', '負責人2': '紫鈴', '領詩1': '-', '領詩2': '-', 'PPT': 'Elsa', '司琴': 'Tissue', '司結': '靖熹', '司鼓': '-', '音響1': '立文', '音響2': '雪條', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月26日', '家會名稱': '拆禮物日小組相聚', '負責人1': '子健', '負責人2': 'Betty', '領詩1': 'Juno', '領詩2': '-', 'PPT': '雋彥', '司琴': '-', '司結': 'Kai', '司鼓': '-', '音響1': '碩仔', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月27日', '家會名稱': '釘釘釘', '負責人1': '劉俊', '負責人2': 'Elsa', '領詩1': 'Tissue', '領詩2': '-', 'PPT': '雋彥', '司琴': '-', '司結': 'Kai', '司鼓': '-', '音響1': '偉祥', '音響2': '子健', '領詩詩歌': 'JESUS IS LOVE', '批核導師/助導': 'Tissue', '團契詩歌': '', '備註': '' },
+            // --- 揚光 1-2月 (週日 A1:N11 + 週六 A15:N25) ---
+            { '日期': '1月2日', '家會名稱': '新年家會破冰', '負責人1': '碩仔', '負責人2': 'Juno', '領詩1': '晴晴', '領詩2': '-', 'PPT': 'Elsa', '司琴': '瑞安', '司結': '-', '司鼓': '-', '音響1': '偉祥', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月3日', '家會名稱': '等～寂寞到夜深', '負責人1': '碩仔', '負責人2': 'Juno', '領詩1': '晴晴', '領詩2': '-', 'PPT': 'Elsa', '司琴': '瑞安', '司結': '-', '司鼓': '-', '音響1': '偉祥', '音響2': '雋彥', '領詩詩歌': '我總要宣告', '批核導師/助導': '瑞安', '團契詩歌': '', '備註': '' },
+            { '日期': '1月9日', '家會名稱': '小組分享之夜', '負責人1': '瑞安', '負責人2': 'Betty', '領詩1': '紫鈴', '領詩2': '-', 'PPT': 'Juno', '司琴': '-', '司結': '靖熹', '司鼓': '-', '音響1': '劉俊', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月10日', '家會名稱': '籤籤入扣', '負責人1': '瑞安', '負責人2': '子健', '領詩1': '紫鈴', '領詩2': 'Tracy', 'PPT': 'Betty', '司琴': '-', '司結': '靖熹', '司鼓': '-', '音響1': '劉俊', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月16日', '家會名稱': '桌遊與敬拜', '負責人1': 'Tissue', '負責人2': 'Kai', '領詩1': '劉俊', '領詩2': '-', 'PPT': '凱嵐', '司琴': '-', '司結': '碩仔', '司鼓': '-', '音響1': 'Betty', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月17日', '家會名稱': '異口同聲', '負責人1': 'Tissue', '負責人2': '凱嵐', '領詩1': '劉俊', '領詩2': '雋彥', 'PPT': 'Juno', '司琴': '-', '司結': '碩仔', '司鼓': '-', '音響1': 'Betty', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月23日', '家會名稱': '經文查經小組', '負責人1': 'Elsa', '負責人2': '偉祥', '領詩1': '瑞安', '領詩2': '-', 'PPT': '紫鈴', '司琴': 'Betty', '司結': '-', '司鼓': '-', '音響1': '子健', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月24日', '家會名稱': '我嘅嘢即係你嘅嘢', '負責人1': 'Kai', '負責人2': 'Elsa', '領詩1': '瑞安', '領詩2': '-', 'PPT': '紫鈴', '司琴': 'Betty', '司結': '偉祥', '司鼓': '-', '音響1': '子健', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '恩主愛', '備註': '' },
+            { '日期': '1月31日', '家會名稱': 'CanaStep2027', isSpecial: true, '備註': '' },
+            { '日期': '2月6日', '家會名稱': '新春家會團圓', '負責人1': '靖熹', '負責人2': 'Tracy', '領詩1': '紫鈴', '領詩2': '-', 'PPT': 'Elsa', '司琴': '-', '司結': 'Kai', '司鼓': '-', '音響1': '偉祥', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月7日', '家會名稱': '動動動動起來', '負責人1': '偉祥', '負責人2': 'Tracy', '領詩1': '碩仔', '領詩2': '子健', 'PPT': '文傑', '司琴': '紫鈴', '司結': '-', '司鼓': '-', '音響1': '靖熹', '音響2': 'Juno', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '動力信望愛', '備註': '' },
+            { '日期': '2月13日', '家會名稱': '愛與恩典分享', '負責人1': '劉俊', '負責人2': '凱嵐', '領詩1': 'Juno', '領詩2': '-', 'PPT': 'Betty', '司琴': '晴晴', '司結': '-', '司鼓': '-', '音響1': '碩仔', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月14日', '家會名稱': '勁量，渾身是勁！', '負責人1': '靖熹', '負責人2': '文傑', '領詩1': 'Tissue', '領詩2': '凱嵐', 'PPT': 'Elsa', '司琴': '-', '司結': '晴晴', '司鼓': '-', '音響1': '碩仔', '音響2': 'Tracy', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月20日', '家會名稱': '見證之夜', '負責人1': '子健', '負責人2': '雋彥', '領詩1': '瑞安', '領詩2': '-', 'PPT': '文傑', '司琴': '-', '司結': '晴晴', '司鼓': '-', '音響1': 'Kai', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月21日', '家會名稱': '一無所懼', '負責人1': '紫鈴', '負責人2': 'Betty', '領詩1': '瑞安', '領詩2': '-', 'PPT': '雋彥', '司琴': '-', '司結': 'Kai', '司鼓': '-', '音響1': '偉祥', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '開往水深之處', '備註': '' },
+            { '日期': '2月27日', '家會名稱': '月終感恩禱告', '負責人1': '偉祥', '負責人2': 'Elsa', '領詩1': '碩仔', '領詩2': '-', 'PPT': '凱嵐', '司琴': '紫鈴', '司結': '-', '司鼓': '-', '音響1': '靖熹', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月28日', '家會名稱': '你先', '負責人1': '劉俊', '負責人2': '雋彥', '領詩1': 'Juno', '領詩2': '-', 'PPT': '凱嵐', '司琴': '-', '司結': '晴晴', '司鼓': '-', '音響1': 'Kai', '音響2': '文傑', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' }
+          ]
+        },
+        mission: {
+          title: '2026年11-12月及2027年1-2月使命之家',
+          notice: '領詩請於3個禮拜前交詩歌，並請相關導師／助導批核。\n\n※ 資料對應：每個雙月分頁上方 (A1:N11) 為週日「團契」，下方 (A15:N25) 為週六「家會」；11-12月沒有的新欄位已留空。',
+          updated: '2026/12/19',
+          rows: [
+            // --- 使命 11-12月 (週日 A1:N11 + 週六 A15:N25) ---
+            { '日期': '11月1日', '家會名稱': '你嘅嘢即係我嘅嘢', '負責人1': '雪糕', '負責人2': '頌嵐', '領詩1': '愷晴', '領詩2': '-', 'PPT': '立文', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '仕林', '音響2': '-', '領詩詩歌': '恩主愛', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '11月8日', '家會名稱': '小小的宇宙', '負責人1': '立文', '負責人2': '仕林', '領詩1': '頌嵐', '領詩2': '-', 'PPT': '愷晴', '司琴': '枳潁', '司結': '楓牧', '司鼓': '-', '音響1': '何聰', '音響2': '-', '領詩詩歌': '滿心幹勁', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '11月15日', '家會名稱': '同餅相連', '負責人1': '何聰', '負責人2': '枳潁', '領詩1': '卓輝', '領詩2': '-', 'PPT': '雪條', '司琴': '-', '司結': '愷晴', '司鼓': '-', '音響1': '頌嵐', '音響2': '-', '領詩詩歌': '求被祢揀選', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '11月22日', '家會名稱': '使命遠足日', '負責人1': '立文', '負責人2': '雪條', '領詩1': '業航', '領詩2': '仕林', 'PPT': '枳潁', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '楓牧', '音響2': '-', '領詩詩歌': '一切信靠主', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '11月29日', '家會名稱': '「狸」想救世界', '負責人1': '凱恩', '負責人2': '愷晴', '領詩1': '立文', '領詩2': '-', 'PPT': '仕林', '司琴': '-', '司結': '何聰', '司鼓': '-', '音響1': '頌嵐', '音響2': '-', '領詩詩歌': '我要敬拜祢', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '12月6日', '家會名稱': '「狸」已成人', '負責人1': '業航', '負責人2': '仕林', '領詩1': '何聰', '領詩2': '-', 'PPT': '愷晴', '司琴': '卓輝', '司結': '-', '司鼓': '-', '音響1': '雪條', '音響2': '-', '領詩詩歌': '天使報信', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            { '日期': '12月13日', '家會名稱': '「狸」想成真', '負責人1': '卓輝', '負責人2': '凱恩', '領詩1': '立文', '領詩2': '-', 'PPT': '雪糕', '司琴': '-', '司結': '楓牧', '司鼓': '-', '音響1': '仕林', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月19日', '家會名稱': '聖誕佈道前禱告會', '負責人1': '凱恩', '負責人2': '業航', '領詩1': '愷晴', '領詩2': '-', 'PPT': '雪糕', '司琴': '-', '司結': '何聰', '司鼓': '-', '音響1': '立文', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月20日', '家會名稱': '「狸」想過聖誕佈道會', '負責人1': '業航', '負責人2': '紫鈴', '領詩1': '-', '領詩2': '-', 'PPT': 'Elsa', '司琴': 'Tissue', '司結': '靖熹', '司鼓': '-', '音響1': '立文', '音響2': '雪條', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月26日', '家會名稱': '年終感恩分享夜', '負責人1': '立文', '負責人2': '枳潁', '領詩1': '卓輝', '領詩2': '-', 'PPT': 'Vincy', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '雪糕', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '12月27日', '家會名稱': '釘釘釘', '負責人1': '立文', '負責人2': '雪條', '領詩1': '枳潁', '領詩2': '-', 'PPT': '仕林', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '雪糕', '音響2': '-', '領詩詩歌': '我總要宣告', '批核導師/助導': '凱恩', '團契詩歌': '', '備註': '' },
+            // --- 使命 1-2月 (週日 A1:N11 + 週六 A15:N25) ---
+            { '日期': '1月2日', '家會名稱': '新年使命分享', '負責人1': '凱恩', '負責人2': '立文', '領詩1': '卓輝', '領詩2': '-', 'PPT': 'Vincy', '司琴': '-', '司結': '業航', '司鼓': '-', '音響1': '雪糕', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月3日', '家會名稱': '等～寂寞到夜深', '負責人1': '卓輝', '負責人2': 'Joy', '領詩1': '凱恩', '領詩2': '-', 'PPT': 'Vincy', '司琴': '-', '司結': '業航', '司鼓': '-', '音響1': '雪糕', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月9日', '家會名稱': '小組讀經與代禱', '負責人1': '雪糕', '負責人2': '仕林', '領詩1': '愷晴', '領詩2': '-', 'PPT': '橙皮', '司琴': '卓輝', '司結': '-', '司鼓': '-', '音響1': '何聰', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月10日', '家會名稱': '籤籤入扣', '負責人1': '雪糕', '負責人2': '愷晴', '領詩1': '仕林', '領詩2': '-', 'PPT': '橙皮', '司琴': '-', '司結': '立文', '司鼓': '-', '音響1': '何聰', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月16日', '家會名稱': '社區關懷籌備', '負責人1': '業航', '負責人2': 'Joy', '領詩1': '枳潁', '領詩2': '-', 'PPT': '雪糕', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '立文', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月17日', '家會名稱': '異口同聲', '負責人1': '凱恩', '負責人2': '仕林', '領詩1': '愷晴', '領詩2': '-', 'PPT': '雪糕', '司琴': '卓輝', '司結': '-', '司鼓': '-', '音響1': '業航', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '1月24日', '家會名稱': '我嘅嘢即係你嘅嘢', '負責人1': '何聰', '負責人2': '枳潁', '領詩1': '卓輝', '領詩2': 'Joy', 'PPT': 'Vincy', '司琴': '-', '司結': '凱恩', '司鼓': '-', '音響1': '雪糕', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '恩主愛', '備註': '' },
+            { '日期': '1月31日', '家會名稱': 'CanaStep2027', isSpecial: true, '備註': '' },
+            { '日期': '2月7日', '家會名稱': '動動動動起來', '負責人1': '天恩', '負責人2': '愷晴', '領詩1': '枳潁', '領詩2': '-', 'PPT': '仕林', '司琴': '卓輝', '司結': '-', '司鼓': '-', '音響1': '立文', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '動力信望愛', '備註': '' },
+            { '日期': '2月14日', '家會名稱': '勁量，渾身是勁！', '負責人1': '業航', '負責人2': '橙皮', '領詩1': '卓輝', '領詩2': '-', 'PPT': 'Vincy', '司琴': '-', '司結': '愷晴', '司鼓': '-', '音響1': 'Joy', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' },
+            { '日期': '2月21日', '家會名稱': '一無所懼', '負責人1': '卓輝', '負責人2': '仕林', '領詩1': '何聰', '領詩2': '-', 'PPT': 'Joy', '司琴': '枳潁', '司結': '-', '司鼓': '-', '音響1': '立文', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '開往水深之處', '備註': '' },
+            { '日期': '2月28日', '家會名稱': '你先', '負責人1': '立文', '負責人2': '枳潁', '領詩1': '凱恩', '領詩2': '橙皮', 'PPT': '雪糕', '司琴': '-', '司結': '業航', '司鼓': '-', '音響1': 'Vincy', '音響2': '-', '領詩詩歌': '', '批核導師/助導': '', '團契詩歌': '', '備註': '' }
+          ]
+        }
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      function isEmptyVal(val) {
+        const s = String(val ?? '').trim();
+        return !s || s === '-';
+      }
+
+      function parseDate(dateStr) {
+        const m = String(dateStr || '').match(/(\d{1,2})月(\d{1,2})日/);
+        if (!m) return null;
+        const month = Number(m[1]);
+        const day = Number(m[2]);
+        const year = month >= 11 ? 2026 : YEAR_HINT;
+        return new Date(year, month - 1, day);
+      }
+
+      function getWeekdayLabel(dateStr) {
+        const d = parseDate(dateStr);
+        return d ? WEEKDAY_ZH[d.getDay()] : '?';
+      }
+
+      function getFilteredRows() {
+        const matchPeriod = (r) => {
+          const d = parseDate(r['日期']);
+          if (!d) return true;
+          const m = d.getMonth() + 1;
+          return state.period === '1112' ? (m === 11 || m === 12) : (m === 1 || m === 2);
+        };
+
+        const matchDay = (r) => {
+          const d = parseDate(r['日期']);
+          if (!d) return true;
+          if (state.dayFilter === 'sat') return d.getDay() === 6;
+          if (state.dayFilter === 'sun') return d.getDay() === 0;
+          return true;
+        };
+
+        // 「全部」顯示兩個家會並依日期排序
+        if (state.group === 'all') {
+          const combined = [];
+          ['yangguang', 'mission'].forEach(groupKey => {
+            ROSTER_DATA[groupKey].rows.forEach(r => {
+              if (matchPeriod(r) && matchDay(r)) {
+                combined.push({
+                  ...r,
+                  _group: groupKey,
+                  _groupLabel: groupKey === 'yangguang' ? '☀️ 揚光' : '🌊 使命'
+                });
+              }
+            });
+          });
+          combined.sort((a, b) => {
+            const da = parseDate(a['日期']);
+            const db = parseDate(b['日期']);
+            if (da && db && da.getTime() !== db.getTime()) return da - db;
+            return a._group.localeCompare(b._group);
+          });
+          return combined;
+        }
+
+        return ROSTER_DATA[state.group].rows.filter(r => matchPeriod(r) && matchDay(r));
+      }
+
+      function findNearestWeekendIndex(rows) {
+        if (!rows.length) return 0;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const upcoming = rows.findIndex(r => {
+          const d = parseDate(r['日期']);
+          return d && d >= today;
+        });
+        return upcoming >= 0 ? upcoming : 0;
+      }
+
+      function getActiveTheme() {
+        if (state.themePref === 'auto' || !THEMES[state.themePref]) {
+          return THEMES[state.group] || THEMES.lollipop;
+        }
+        return THEMES[state.themePref];
+      }
+
+      function applyThemeUI() {
+        const theme = getActiveTheme();
+        document.body.className = `${theme.bodyClass} flex flex-col`;
+        elBrandIcon.textContent = state.group === 'all' ? '🌟' : theme.brandIcon;
+        elBrandTitle.textContent = state.group === 'all' ? '少年團' : theme.brandTitle;
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.group === state.group;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = `tab-btn fluid-pill rounded-[10px] font-black tracking-tight transition-all duration-200 ${active ? theme.activeTab : theme.inactiveTab}`;
+        });
+
+        document.querySelectorAll('.period-btn').forEach(btn => {
+          const active = btn.dataset.period === state.period;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = `period-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap ${active ? theme.activeTab : theme.inactiveTab}`;
+        });
+
+        document.querySelectorAll('.day-btn').forEach(btn => {
+          const active = btn.dataset.day === state.dayFilter;
+          btn.setAttribute('aria-selected', String(active));
+          btn.className = `day-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap ${active ? theme.activeTab : theme.inactiveTab}`;
+        });
+
+        elPrev.className = `w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed ${theme.prevBtn}`;
+        elNext.className = `w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed ${theme.nextBtn}`;
+        elModalOk.className = `w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition ${theme.modalBtn}`;
+        elMyRosterOk.className = `shrink-0 w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition ${theme.modalBtn}`;
+        elBackToCardsBtn.className = `shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition ${theme.modalBtn}`;
+        elBackFromMonthBtn.className = `shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition ${theme.modalBtn}`;
+      }
+
+      function getRolesForName(row, target) {
+        const roles = [];
+        ROLE_FIELDS.forEach(f => {
+          if (String(row[f.key] || '').trim() === target) {
+            roles.push(`${f.icon} ${f.label}`);
+          }
+        });
+        if (String(row['批核導師/助導'] || '').trim() === target) {
+          roles.push('✅ 批核導師/助導');
+        }
+        return roles;
+      }
+
+      function openMyRosterModal() {
+        const activeName = state.selectedName;
+        if (!activeName) return;
+        state.viewMode = 'myList';
+        renderSubViews();
+      }
+
+      function renderSubViews() {
+        const activeName = state.selectedName;
+        if (state.viewMode === 'myList' && activeName) {
+          elTrack.classList.add('hidden');
+          elMonthView.classList.add('hidden');
+          elMyRosterView.classList.remove('hidden');
+          renderMyRosterView();
+        } else if (state.viewMode === 'month') {
+          elTrack.classList.add('hidden');
+          elMyRosterView.classList.add('hidden');
+          elMonthView.classList.remove('hidden');
+          renderMonthView();
+        } else {
+          state.viewMode = 'cards';
+          elMyRosterView.classList.add('hidden');
+          elMonthView.classList.add('hidden');
+          elTrack.classList.remove('hidden');
+        }
+      }
+
+      function renderMonthView() {
+        const theme = getActiveTheme();
+        const rows = getFilteredRows();
+        const periodLabel = state.period === '1112' ? '11-12月' : '1-2月';
+        const groupLabel = state.group === 'yangguang' ? '揚光之家' : '使命之家';
+        elMonthViewTitle.innerHTML = `<span>🗓️</span> ${groupLabel} · ${periodLabel}總覽 (${rows.length})`;
+
+        if (!rows.length) {
+          elMonthViewList.innerHTML = `<div class="text-center py-8 font-bold opacity-60">目前沒有符合條件的聚會。</div>`;
+          return;
+        }
+
+        elMonthViewList.innerHTML = rows.map((r, i) => {
+          const wd = getWeekdayLabel(r['日期']);
+          const activeName = state.selectedName;
+          const hasMe = activeName && rowContainsName(r, activeName);
+          const palette = theme.tilePalettes[i % theme.tilePalettes.length];
+
+          const rolesGridHtml = ROLE_FIELDS.map(f => {
+            const val = r[f.key];
+            const empty = isEmptyVal(val);
+            const isMe = activeName && String(val || '').trim() === activeName;
+            return `
+              <div class="rounded-[10px] px-2 py-1 border ${isMe ? 'bg-amber-300 text-amber-950 border-amber-500 font-black' : 'bg-white/45 border-black/5'} flex items-center justify-between gap-1 text-[11px] min-w-0">
+                <span class="opacity-75 shrink-0">${f.icon}${escapeHtml(f.label)}</span>
+                <span class="font-black truncate ${empty ? 'opacity-40' : ''}">${empty ? '-' : escapeHtml(val)}</span>
+              </div>
+            `;
+          }).join('');
+
+          const infoListHtml = INFO_FIELDS.map(f => {
+            const rawVal = String(r[f.key] || '').trim();
+            const val = rawVal === '-' ? '' : rawVal;
+            if (!val) return '';
+            const isMe = activeName && f.key === '批核導師/助導' && val === activeName;
+            return `
+              <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${isMe ? 'bg-amber-300 text-amber-950' : 'bg-black/5'}">
+                <span>${f.icon}${escapeHtml(f.label)}:</span>
+                <span class="font-black">${escapeHtml(val)}</span>
+              </span>
+            `;
+          }).filter(Boolean).join('');
+
+          return `
+            <button type="button" data-jump-month="${i}"
+              class="w-full text-left rounded-[18px] border-2 px-3 py-2.5 tile-shadow ${hasMe ? 'ring-2 ring-amber-400 ' : ''}${palette} active:scale-[0.99] transition flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-black text-[13px]">📅 ${escapeHtml(r['日期'])} (${wd})</span>
+                <span class="text-[11px] font-black bg-white/80 text-slate-800 px-2 py-0.5 rounded-full">${wd === '六' ? '🏠 家會' : '⛪ 團契'}</span>
+              </div>
+              <div class="font-black text-[15px] leading-snug">${escapeHtml(r['家會名稱'] || '未命名聚會')}</div>
+              ${r.isSpecial
+                ? `<div class="text-[12px] font-bold opacity-75">🎉 特別聚會／聯合活動</div>`
+                : `<div class="grid grid-cols-2 gap-1 pt-0.5">${rolesGridHtml}</div>
+                   ${infoListHtml ? `<div class="flex flex-wrap gap-1 pt-0.5">${infoListHtml}</div>` : ''}`
+              }
+            </button>
+          `;
+        }).join('');
+
+        elMonthViewList.querySelectorAll('[data-jump-month]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.viewMode = 'cards';
+            renderSubViews();
+            goToIndex(Number(btn.dataset.jumpMonth));
+          });
+        });
+      }
+
+      function renderMyRosterView() {
+        const activeName = state.selectedName;
+        if (!activeName) return;
+
+        const theme = getActiveTheme();
+        const rows = getFilteredRows();
+        const periodLabel = state.period === '1112' ? '11-12月' : '1-2月';
+        const matches = rows
+          .map((r, i) => ({ r, i, roles: getRolesForName(r, activeName) }))
+          .filter(m => m.roles.length > 0);
+
+        elMyRosterViewTitle.innerHTML = `<span>📋</span> ${escapeHtml(activeName)} · ${periodLabel}全部事奉 (${matches.length})`;
+
+        if (!matches.length) {
+          elMyRosterViewList.innerHTML = `<div class="text-center py-8 font-bold opacity-60">這兩個月暫時沒有「${escapeHtml(activeName)}」的事奉。</div>`;
+        } else {
+          elMyRosterViewList.innerHTML = matches.map(({ r, i, roles }, mIdx) => {
+            const wd = getWeekdayLabel(r['日期']);
+            const palette = theme.tilePalettes[mIdx % theme.tilePalettes.length];
+            return `
+              <button type="button" data-jump-view="${i}"
+                class="w-full text-left rounded-[18px] border-2 px-3.5 py-3 tile-shadow ${palette} active:scale-[0.98] transition flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-[14px]">📅 ${escapeHtml(r['日期'])} (${wd})</span>
+                  <span class="text-[11px] font-black bg-white/80 text-slate-800 px-2 py-0.5 rounded-full">${wd === '六' ? '🏠 家會' : '⛪ 團契'}</span>
+                </div>
+                <div class="font-black text-[16px] leading-snug">${escapeHtml(r['家會名稱'] || '未命名聚會')}</div>
+                <div class="flex flex-wrap gap-1.5 pt-0.5">
+                  ${roles.map(role => `<span class="text-[12px] font-black bg-black/10 px-2.5 py-0.5 rounded-full">${escapeHtml(role)}</span>`).join('')}
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          elMyRosterViewList.querySelectorAll('[data-jump-view]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.viewMode = 'cards';
+              renderSubViews();
+              goToIndex(Number(btn.dataset.jumpView));
+            });
+          });
+        }
+      }
+
+      function renderThemeGrid() {
+        const isDark = state.themePref === 'mocha';
+        elThemeGrid.innerHTML = THEME_OPTIONS.map(opt => {
+          const selected = state.themePref === opt.key;
+          const cardBg = isDark
+            ? (selected ? 'bg-[#313244] border-indigo-400 text-[#cdd6f4]' : 'bg-[#181825] border-[#45475a] text-[#cdd6f4]')
+            : (selected ? 'bg-amber-50 border-amber-400 text-slate-900' : 'bg-white border-slate-200 text-slate-800');
+
+          return `
+            <button type="button" data-theme="${opt.key}"
+              class="theme-opt-btn text-left p-3 rounded-[18px] border-2 ${cardBg} shadow-xs active:scale-95 transition flex flex-col gap-1.5">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-lg">${opt.icon}</span>
+                ${selected ? '<span class="text-[11px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full">使用中</span>' : ''}
+              </div>
+              <div class="font-black text-[14px] leading-tight">${opt.name}</div>
+              <div class="text-[11px] opacity-65 font-bold leading-tight">${opt.sub}</div>
+              <div class="flex items-center gap-1 pt-0.5">
+                ${opt.swatches.map(c => `<span class="w-4 h-4 rounded-full border border-black/10" style="background:${c}"></span>`).join('')}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        elThemeGrid.querySelectorAll('.theme-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.themePref = btn.dataset.theme;
+            localStorage.setItem('roster_theme_pref', state.themePref);
+            renderThemeGrid();
+            render();
+            setTimeout(() => elThemeModal.classList.add('hidden'), 140);
+          });
+        });
+      }
+
+      function collectNames(rows) {
+        const set = new Set();
+        rows.forEach(r => {
+          ROLE_FIELDS.forEach(f => {
+            const v = String(r[f.key] || '').trim();
+            if (!isEmptyVal(v)) set.add(v);
+          });
+          const mentor = String(r['批核導師/助導'] || '').trim();
+          if (!isEmptyVal(mentor)) set.add(mentor);
+        });
+        return Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      }
+
+      function rowContainsName(row, target) {
+        if (!target) return false;
+        const inRoles = ROLE_FIELDS.some(f => String(row[f.key] || '').trim() === target);
+        const inMentor = String(row['批核導師/助導'] || '').trim() === target;
+        return inRoles || inMentor;
+      }
+
+      function renderNameFilter(rows) {
+        const names = collectNames(rows);
+        const prev = state.selectedName;
+        elNameSelect.innerHTML = '<option value="">🔍 高亮我的名字（全部顯示）</option>' +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+
+        if (prev && names.includes(prev)) {
+          elNameSelect.value = prev;
+        } else {
+          elNameSelect.value = '';
+          if (prev && !names.includes(prev)) state.selectedName = '';
+        }
+
+        const activeName = state.selectedName;
+        if (!activeName) {
+          elMyAllBtnInline.classList.add('hidden');
+          elJumpBar.classList.add('hidden');
+          elJumpBar.classList.remove('flex');
+          elJumpBar.innerHTML = '';
+          return;
+        }
+
+        const matches = rows
+          .map((r, i) => ({ r, i }))
+          .filter(({ r }) => rowContainsName(r, activeName));
+
+        elMyAllBtnInline.classList.remove('hidden');
+        elMyAllBtnInline.textContent = `📋 全部 (${matches.length})`;
+
+        elJumpBar.classList.remove('hidden');
+        elJumpBar.classList.add('flex');
+
+        if (!matches.length) {
+          elJumpBar.innerHTML = `<span class="shrink-0 text-[12px] font-bold bg-white/80 text-slate-600 px-3 py-1 rounded-full border border-slate-200">此篩選下沒有「${escapeHtml(activeName)}」的事奉</span>`;
+          return;
+        }
+
+        elJumpBar.innerHTML = matches.map(({ r, i }) => {
+          const wd = getWeekdayLabel(r['日期']);
+          return `<button type="button" data-jump="${i}" class="jump-chip shrink-0 text-[12px] font-black bg-white text-slate-800 border border-amber-300 px-2.5 py-1 rounded-full shadow-xs active:scale-95 transition">${escapeHtml(r['日期'])}(${wd})</button>`;
+        }).join('');
+
+        elJumpBar.querySelectorAll('.jump-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.viewMode = 'cards';
+            renderSubViews();
+            goToIndex(Number(btn.dataset.jump));
+          });
+        });
+      }
+
+      function render() {
+        const theme = getActiveTheme();
+        const groupData = ROSTER_DATA[state.group] || {
+          notice: ROSTER_DATA.yangguang.notice,
+          updated: ROSTER_DATA.yangguang.updated
+        };
+        const rows = getFilteredRows();
+        const upcomingIdx = findNearestWeekendIndex(rows);
+        const activeName = state.selectedName;
+
+        applyThemeUI();
+        renderNameFilter(rows);
+
+        elModalNotice.innerHTML = escapeHtml(groupData.notice).replace(/\n/g, '<br>');
+        elModalUpdated.textContent = `更新日期：${groupData.updated}`;
+
+        if (!rows.length) {
+          elTrack.innerHTML = `
+            <div class="carousel-slide">
+              <div class="flex-1 bg-white/80 rounded-[26px] border-2 border-white flex flex-col items-center justify-center p-6 text-center gap-2 shadow-sm">
+                <div class="text-4xl">📭</div>
+                <div class="text-lg font-black text-slate-700">目前沒有符合條件的聚會卡片</div>
+              </div>
+            </div>`;
+          updateIndicator(0);
+          return;
+        }
+
+        elTrack.innerHTML = rows.map((row, idx) => {
+          const isNext = idx === upcomingIdx;
+          const wd = getWeekdayLabel(row['日期']);
+          const isSat = wd === '六';
+          const meetingBadge = isSat ? '🏠 家會（六）' : '⛪ 團契（日）';
+          const groupBadge = row._groupLabel
+            ? `<span class="text-[11px] font-black bg-white/90 text-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">${row._groupLabel}</span>`
+            : '';
+          const heroGrad = theme.heroGradients[idx % theme.heroGradients.length];
+
+          const heroHtml = `
+            <div class="shrink-0 rounded-[20px] bg-gradient-to-r ${heroGrad} text-white px-3.5 py-2.5 candy-shadow flex flex-col gap-1 relative overflow-hidden">
+              <div class="absolute -right-4 -top-5 w-20 h-20 rounded-full bg-white/15"></div>
+              <div class="flex items-center justify-between gap-1.5 flex-wrap relative z-10">
+                <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                  <span class="text-[11px] sm:text-[12px] font-black bg-white/25 px-2 py-0.5 rounded-full whitespace-nowrap">📅 ${escapeHtml(row['日期'])} (${wd})</span>
+                  <span class="text-[11px] font-black bg-black/15 px-2 py-0.5 rounded-full whitespace-nowrap">${meetingBadge}</span>
+                  ${groupBadge}
+                  ${row.isDemo ? '<span class="text-[10px] font-black bg-white/90 text-slate-800 px-2 py-0.5 rounded-full whitespace-nowrap">示範</span>' : ''}
+                </div>
+                ${isNext ? '<span class="float-badge text-[11px] font-black bg-amber-300 text-slate-900 px-2 py-0.5 rounded-full shadow-xs whitespace-nowrap">🔥 最近聚會</span>' : ''}
+              </div>
+              <h2 class="fluid-event-title font-black tracking-tight relative z-10">${escapeHtml(row['家會名稱'] || '未命名聚會')}</h2>
+            </div>
+          `;
+
+          if (row.isSpecial) {
+            return `
+              <div class="carousel-slide">
+                <div class="slide-scroll-area no-scrollbar">
+                  ${heroHtml}
+                  <div class="flex-1 rounded-[24px] bg-white/85 border-2 border-dashed border-amber-300 tile-shadow flex flex-col items-center justify-center p-6 text-center gap-3 min-h-[180px]">
+                    <div class="text-5xl">🎉</div>
+                    <div class="fluid-event-title font-black text-slate-800">${escapeHtml(row['家會名稱'])}</div>
+                    <div class="fluid-info-text font-bold text-slate-500">特別聚會／聯合活動，無常規崗位安排</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const rolesHtml = ROLE_FIELDS.map((f, fIdx) => {
+            const val = row[f.key];
+            const empty = isEmptyVal(val);
+            const isMe = activeName && String(val || '').trim() === activeName;
+            const palette = theme.tilePalettes[(fIdx + idx) % theme.tilePalettes.length];
+            return `
+              <div class="rounded-[16px] border-2 px-2.5 py-2 tile-shadow flex flex-col justify-center min-w-0 transition-transform ${isMe ? 'is-me-tile' : palette}">
+                <div class="fluid-role-label font-bold opacity-80 flex items-center gap-1 mb-0.5 min-w-0">
+                  <span class="shrink-0">${f.icon}</span><span class="truncate">${escapeHtml(f.label)}</span>
+                </div>
+                <div class="fluid-role-value font-black tracking-tight ${empty ? 'opacity-40' : ''}">
+                  ${empty ? '-' : escapeHtml(val)}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const infoHtml = `
+            <div class="shrink-0 flex flex-wrap gap-1.5">
+              ${INFO_FIELDS.map((f, iIdx) => {
+                const rawVal = String(row[f.key] || '').trim();
+                const val = rawVal === '-' ? '' : rawVal;
+                const isMe = activeName && f.key === '批核導師/助導' && val === activeName;
+                const palette = theme.tilePalettes[(iIdx + idx) % theme.tilePalettes.length];
+                return `
+                  <div class="info-tile flex-1 min-w-[46%] rounded-[14px] px-2.5 py-1.5 border-2 ${isMe ? 'is-me-tile' : palette} shadow-xs flex items-center gap-1.5 fluid-info-text">
+                    <span class="shrink-0">${f.icon}</span>
+                    <span class="font-bold opacity-75 shrink-0">${escapeHtml(f.label)}:</span>
+                    <span class="font-black min-w-0">${val ? escapeHtml(val) : ''}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+
+          return `
+            <div class="carousel-slide">
+              <div class="slide-scroll-area no-scrollbar">
+                ${heroHtml}
+                <div class="bento-grid flex-1">
+                  ${rolesHtml}
+                </div>
+                ${infoHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        elDots.innerHTML = rows.map((row, idx) => {
+          const hasMe = rowContainsName(row, activeName);
+          return `<button type="button" data-dot="${idx}" aria-label="前往第 ${idx + 1} 頁" class="dot h-2 rounded-full transition-all duration-200 ${hasMe ? 'ring-2 ring-amber-400 ring-offset-1' : ''}"></button>`;
+        }).join('');
+
+        elDots.querySelectorAll('.dot').forEach(dot => {
+          dot.addEventListener('click', () => goToIndex(Number(dot.dataset.dot)));
+        });
+
+        const targetIdx = Math.min(state.currentIndex, rows.length - 1);
+        goToIndex(Math.max(0, targetIdx), false);
+        renderSubViews();
+      }
+
+      function updateIndicator(idx) {
+        const theme = getActiveTheme();
+        const rows = getFilteredRows();
+        const total = rows.length;
+        state.currentIndex = idx;
+        elPageCount.textContent = `${total ? idx + 1 : 0} / ${total} · 左右滑動切換`;
+        elPrev.disabled = idx <= 0;
+        elNext.disabled = idx >= total - 1;
+
+        elDots.querySelectorAll('.dot').forEach((d, i) => {
+          const active = i === idx;
+          const hasMe = rowContainsName(rows[i], state.selectedName);
+          d.className = `dot h-2 rounded-full transition-all duration-200 ${active ? 'w-5 ' + theme.dotActive : 'w-2 ' + theme.dotInactive} ${hasMe ? 'ring-2 ring-amber-400 ring-offset-1' : ''}`;
+        });
+      }
+
+      function goToIndex(idx, smooth = true) {
+        const slides = elTrack.querySelectorAll('.carousel-slide');
+        if (!slides[idx]) {
+          updateIndicator(0);
+          return;
+        }
+        elTrack.scrollTo({
+          left: idx * elTrack.clientWidth,
+          behavior: smooth ? 'smooth' : 'auto'
+        });
+        updateIndicator(idx);
+      }
+
+      // 監聽左右滑動以同步更新頁碼
+      let scrollTimer;
+      elTrack.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const w = elTrack.clientWidth || 1;
+          const idx = Math.round(elTrack.scrollLeft / w);
+          const clamped = Math.max(0, Math.min(idx, getFilteredRows().length - 1));
+          updateIndicator(clamped);
+        }, 50);
+      }, { passive: true });
+
+      elPrev.addEventListener('click', () => goToIndex(state.currentIndex - 1));
+      elNext.addEventListener('click', () => goToIndex(state.currentIndex + 1));
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.group = btn.dataset.group;
+          state.currentIndex = findNearestWeekendIndex(getFilteredRows());
+          render();
+        });
+      });
+
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.period = btn.dataset.period;
+          state.currentIndex = findNearestWeekendIndex(getFilteredRows());
+          render();
+        });
+      });
+
+      document.querySelectorAll('.day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          // 再次點擊同一個按鈕可取消單日篩選，回到六/日全部顯示
+          state.dayFilter = state.dayFilter === btn.dataset.day ? 'all' : btn.dataset.day;
+          state.currentIndex = findNearestWeekendIndex(getFilteredRows());
+          render();
+        });
+      });
+
+      elNameSelect.addEventListener('change', () => {
+        state.selectedName = elNameSelect.value;
+        render();
+        if (state.selectedName) {
+          const firstMatch = getFilteredRows().findIndex(r => rowContainsName(r, state.selectedName));
+          if (firstMatch >= 0) goToIndex(firstMatch);
+        }
+      });
+
+      elClearFilter.addEventListener('click', () => {
+        state.selectedName = '';
+        state.viewMode = 'cards';
+        render();
+      });
+
+      elMyAllBtnInline.addEventListener('click', openMyRosterModal);
+
+      elBackToCardsBtn.addEventListener('click', () => {
+        state.viewMode = 'cards';
+        renderSubViews();
+      });
+
+      elMonthViewBtn.addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'month' ? 'cards' : 'month';
+        renderSubViews();
+      });
+
+      elBackFromMonthBtn.addEventListener('click', () => {
+        state.viewMode = 'cards';
+        renderSubViews();
+      });
+
+      // 提醒事項彈跳視窗開關
+      const openModal = () => elInfoModal.classList.remove('hidden');
+      const closeModal = () => elInfoModal.classList.add('hidden');
+      elInfoBtn.addEventListener('click', openModal);
+      elCloseModal.addEventListener('click', closeModal);
+      elModalOk.addEventListener('click', closeModal);
+      elInfoModal.addEventListener('click', (e) => {
+        if (e.target === elInfoModal) closeModal();
+      });
+
+      // 主題選擇器彈跳視窗開關
+      elThemeBtn.addEventListener('click', () => {
+        renderThemeGrid();
+        elThemeModal.classList.remove('hidden');
+      });
+      elCloseThemeModal.addEventListener('click', () => elThemeModal.classList.add('hidden'));
+      elThemeModal.addEventListener('click', (e) => {
+        if (e.target === elThemeModal) elThemeModal.classList.add('hidden');
+      });
+
+      // 個人全部事奉彈跳視窗開關
+      const closeMyRosterModal = () => elMyRosterModal.classList.add('hidden');
+      elCloseMyRoster.addEventListener('click', closeMyRosterModal);
+      elMyRosterOk.addEventListener('click', closeMyRosterModal);
+      elMyRosterModal.addEventListener('click', (e) => {
+        if (e.target === elMyRosterModal) closeMyRosterModal();
+      });
+
+      // 初始化：自動跳轉至最近的禮拜六／日
+      window.addEventListener('load', () => {
+        state.currentIndex = findNearestWeekendIndex(getFilteredRows());
+        render();
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.error('Service Worker registration failed:', err);
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

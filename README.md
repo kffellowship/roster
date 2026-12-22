@@ -1,0 +1,19 @@
+# 少年團事奉表 (kffellowship/roster)
+
+單頁式 PWA 團契事奉表網頁應用，支援行動裝置離線快取、多主題切換與個人事奉篩選。
+
+## 檔案結構
+
+- `index.html` — 主應用程式頁面（包含樣式、事奉資料與前端互動邏輯）
+- `manifest.json` — PWA Web App Manifest
+- `sw.js` — Service Worker（負責靜態資源快取與離線支援）
+
+## 本機預覽
+
+由於 Service Worker 需要在 `http://` 或 `https://` 環境下運作，建議使用本機靜態伺服器預覽：
+
+```bash
+python3 -m http.server 8080
+```
+
+接著開啟瀏覽器瀏覽 `http://localhost:8080`。
