@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#ff6b9d" />
   <meta name="description" content="少年團契事奉表，支援揚光／使命雙團契切換、個人高亮篩選與離線瀏覽。" />
@@ -38,6 +38,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
+      touch-action: pan-x pan-y;
       font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -1790,7 +1791,16 @@
           window.location.reload();
         });
 
-        navigator.serviceWorker.register('./sw.js').then((reg) => {
+        // iOS Safari 禁止雙指縮放
+        document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+        document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+          // 每次開啟或切回 App 時強制檢查更新
+          reg.update();
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') reg.update();
+          });
           if (reg.waiting && navigator.serviceWorker.controller) {
             showUpdateBanner(reg.waiting);
           }

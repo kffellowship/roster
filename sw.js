@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roster-pwa-v16';
+const CACHE_NAME = 'roster-pwa-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('message', (event) => {
