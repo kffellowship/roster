@@ -574,6 +574,10 @@
             class="px-3 py-1.5 rounded-full bg-amber-400 text-amber-950 text-[12px] font-black shadow-xs active:scale-95 transition">
             📋 複製
           </button>
+          <button id="refreshTemplateBtn" type="button"
+            class="px-2.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-[12px] font-black active:scale-95 transition">
+            🔄
+          </button>
           <button id="closeTemplateBtn" type="button"
             class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[12px] font-black active:scale-95 transition">
             關閉
@@ -2016,6 +2020,7 @@
       const elTemplateMeta = document.getElementById('templateMeta');
       const elTemplateText = document.getElementById('templateText');
       const elCopyTemplateBtn = document.getElementById('copyTemplateBtn');
+      const elRefreshTemplateBtn = document.getElementById('refreshTemplateBtn');
       const elCloseTemplateBtn = document.getElementById('closeTemplateBtn');
       const elCopyToast = document.getElementById('copyToast');
 
@@ -2598,12 +2603,122 @@
         return sections.filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
       }
 
-      function renderTemplateView() {
-        const msg = buildTemplateMessage();
-        elTemplateText.textContent = msg;
-        const yg = findNearestWeekendPair(ROSTER_DATA.yangguang.rows);
-        const label = [yg.sat?.['日期'], yg.sun?.['日期']].filter(Boolean).join(' / ');
-        elTemplateMeta.textContent = `${label ? `最近日期：${label} · ` : ''}長按文字區或點按鈕複製`;
+      function getComingWeekendDates() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const day = today.getDay();
+        const sat = new Date(today);
+        if (day === 0) {
+          sat.setDate(today.getDate() - 1);
+        } else {
+          sat.setDate(today.getDate() + (6 - day));
+        }
+        const sun = new Date(sat);
+        sun.setDate(sat.getDate() + 1);
+        return { sat, sun };
+      }
+
+      function formatMmDd(d) {
+        return `${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日`;
+      }
+
+      function sameYmd(a, b) {
+        return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+      }
+
+      function extractSheetIdFromUrl(url) {
+        const m = String(url || '').match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+        return m ? m[1] : '';
+      }
+
+      async function fetchSheetTabCsv(sheetId, tabName) {
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`無法讀取分頁「${tabName}」（HTTP ${res.status}）`);
+        const text = await res.text();
+        if (/^\s*<!DOCTYPE html/i.test(text)) {
+          throw new Error(`分頁「${tabName}」回傳登入頁面，請確認試算表分享權限。`);
+        }
+        return parseCsvText(String(text || '').replace(/^\uFEFF/, ''));
+      }
+
+      async function renderTemplateView() {
+        const { sat, sun } = getComingWeekendDates();
+        const satStr = formatMmDd(sat);
+        const sunStr = formatMmDd(sun);
+        elTemplateMeta.textContent = `載入中 · ${satStr} / ${sunStr}`;
+        elTemplateText.textContent = '⏳ 正在從試算表「查詢 / 家會 / 團契及週策輪值」即時載入...';
+
+        const sheetId = extractSheetIdFromUrl(hiddenState.data && hiddenState.data.sheetUrl);
+        if (!sheetId) {
+          elTemplateText.textContent = '⚠️ 尚未設定加密的 Google Sheet 網址。';
+          elTemplateMeta.textContent = '載入失敗';
+          return;
+        }
+
+        try {
+          const [queryRows, homeRows, planRows] = await Promise.all([
+            fetchSheetTabCsv(sheetId, '查詢'),
+            fetchSheetTabCsv(sheetId, '家會'),
+            fetchSheetTabCsv(sheetId, '團契及週策輪值')
+          ]);
+
+          // Match coming Saturday from 「家會」 (Col A: 日期, Col B: 名稱, Col C: 使命家會, Col D: 揚光家會)
+          const homeHit = homeRows.find(r => sameYmd(parseSlashDate(r[0]), sat));
+          const satYgName = homeHit ? (String(homeHit[3] || homeHit[1] || '').trim()) : '';
+          const satMsName = homeHit ? (String(homeHit[2] || homeHit[1] || '').trim()) : '';
+
+          // Match coming Sunday from 「團契及週策輪值」 (Col B: 較早的日期, Col C: 名稱)
+          const planHit = planRows.find(r => sameYmd(parseSlashDate(r[1]), sun));
+          const sunName = planHit ? String(planHit[2] || '').trim() : '';
+
+          // Build message from column L (index 11) of 「查詢」 tab
+          const lines = [];
+          let currentGroup = ''; // 'yg' | 'ms'
+          let sessionCount = 0;
+
+          for (let i = 0; i < queryRows.length; i++) {
+            const rawLine = String((queryRows[i] && queryRows[i][11]) ?? '');
+            const trimmed = rawLine.trim();
+
+            if (trimmed.includes('揚光（') || trimmed.startsWith('揚光(')) {
+              currentGroup = 'yg';
+              sessionCount = 0;
+              lines.push(rawLine);
+              continue;
+            }
+            if (trimmed.includes('使命（') || trimmed.startsWith('使命(')) {
+              currentGroup = 'ms';
+              sessionCount = 0;
+              lines.push(rawLine);
+              continue;
+            }
+
+            // Replace Saturday/Sunday header lines dynamically
+            if (/^\d{1,2}月\d{1,2}日\s*\|/.test(trimmed)) {
+              if (sessionCount === 0 || trimmed.includes('2:15')) {
+                const name = currentGroup === 'ms' ? satMsName : satYgName;
+                lines.push(`${satStr} | ${name} | 2:15pm開始`);
+                sessionCount = 1;
+              } else {
+                lines.push(`${sunStr} | ${sunName} | 2:30pm開始`);
+                sessionCount = 2;
+              }
+              continue;
+            }
+
+            lines.push(rawLine);
+          }
+
+          // Trim trailing blank lines only
+          while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+
+          elTemplateText.textContent = lines.join('\n');
+          elTemplateMeta.textContent = `即時同步 · ${satStr} / ${sunStr} · 長按文字區或點複製`;
+        } catch (err) {
+          elTemplateText.textContent = `⚠️ 載入失敗：${err.message || '請檢查網路連線'}`;
+          elTemplateMeta.textContent = '載入失敗';
+        }
       }
 
       function openHiddenTarget(target) {
@@ -2702,6 +2817,7 @@
           showCopyToast('✅ 已複製聚會訊息範本');
         });
       });
+      elRefreshTemplateBtn.addEventListener('click', () => renderTemplateView());
       attachLongPressCopy(
         elTemplateText,
         () => elTemplateText.textContent,
