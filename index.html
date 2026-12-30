@@ -585,10 +585,10 @@
       // 預留 Google Sheet CSV 發布連結，對應 4 個雙月分頁（每個分頁含 A1:N11 週日團契 與 A15:N25 週六家會）
       const CONFIG = {
         csvUrls: {
-          yangguang_1112: '',
-          yangguang_0102: '',
-          mission_1112: '',
-          mission_0102: ''
+          yangguang_1112: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=652402174',
+          yangguang_0102: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=861690176',
+          mission_1112: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=705615553',
+          mission_0102: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=2070368718'
         }
       };
 
@@ -1747,24 +1747,181 @@
       });
 
       // 初始化：載入外部 data/roster.json 並自動跳轉至最近的禮拜六／日
-      async function loadRosterData() {
-        try {
-          const res = await fetch('./data/roster.json');
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          ROSTER_DATA = await res.json();
-        } catch (err) {
-          console.error('Failed to load roster.json:', err);
-          elTrack.innerHTML = `
-            <div class="carousel-slide">
-              <div class="flex-1 bg-white/80 rounded-[26px] border-2 border-white flex flex-col items-center justify-center p-6 text-center gap-2 shadow-sm">
-                <div class="text-4xl">⚠️</div>
-                <div class="text-lg font-black text-slate-700">事奉表資料載入失敗</div>
-                <div class="text-xs font-bold text-slate-500">請檢查網路連線後重新整理頁面</div>
-              </div>
-            </div>`;
-          return false;
+      function parseMainRosterSheetCsv(csvText, period) {
+        const cleaned = String(csvText || '').replace(/^\uFEFF/, '');
+        const csvRows = parseCsvText(cleaned);
+        const rows = [];
+        const notices = { fellowship: '', home: '' };
+        let updated = '';
+
+        let section = null; // 'fellowship' | 'home'
+        let headers = null;
+        const DATE_RE = /^\d{1,2}月\d{1,2}日$/;
+
+        for (let i = 0; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (!r || r.every(c => !String(c ?? '').trim())) continue;
+          const c0 = String(r[0] ?? '').trim();
+          const c1 = String(r[1] ?? '').trim();
+
+          // Detect section headers
+          if (c0 === '日期' && c1.includes('團契')) {
+            section = 'fellowship';
+            headers = r.map(h => String(h ?? '').trim());
+            continue;
+          }
+          if (c0 === '日期' && c1.includes('家會')) {
+            section = 'home';
+            headers = r.map(h => String(h ?? '').trim());
+            continue;
+          }
+
+          // Detect update date row
+          const updIdx = r.findIndex(c => String(c ?? '').trim() === '更新日期');
+          if (updIdx >= 0 && r[updIdx + 1]) {
+            updated = String(r[updIdx + 1] ?? '').trim();
+            continue;
+          }
+
+          // Detect notice row (text in col 0, empty col 1, not a section title)
+          if (section && c0 && !c1 && !DATE_RE.test(c0) && !c0.includes('週次表')) {
+            const cleanNotice = c0.replace(/"+\s*$/, '').trim();
+            if (cleanNotice) notices[section] = cleanNotice;
+            continue;
+          }
+
+          // Parse roster date row
+          if (section && headers && DATE_RE.test(c0)) {
+            const obj = { period, type: section, '日期': c0, '家會名稱': c1, '備註': '' };
+            const roleKeys = section === 'home'
+              ? ['負責人1', '負責人2', 'PPT', '司琴', '司結', '司鼓', '音響', '場務']
+              : ['負責人1', '負責人2', '領詩1', '領詩2', 'PPT', '司琴', '司結', '司鼓', '音響1', '音響2'];
+
+            headers.forEach((h, col) => {
+              if (!h || col === 0 || col === 1) return;
+              obj[h] = String(r[col] ?? '').trim();
+            });
+
+            const hasAnyRole = roleKeys.some(k => {
+              const v = String(obj[k] ?? '').trim();
+              return v && v !== '-';
+            });
+            if (!hasAnyRole) {
+              obj.isSpecial = true;
+            }
+            rows.push(obj);
+          }
         }
-        return true;
+
+        return { rows, notices, updated };
+      }
+
+      async function syncLiveRosterData() {
+        const jobs = [
+          { group: 'yangguang', period: '1112', url: CONFIG.csvUrls.yangguang_1112 },
+          { group: 'yangguang', period: '0102', url: CONFIG.csvUrls.yangguang_0102 },
+          { group: 'mission', period: '1112', url: CONFIG.csvUrls.mission_1112 },
+          { group: 'mission', period: '0102', url: CONFIG.csvUrls.mission_0102 }
+        ].filter(j => Boolean(j.url));
+
+        if (!jobs.length) return false;
+
+        const results = await Promise.allSettled(
+          jobs.map(async (j) => {
+            const res = await fetch(j.url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (/^\s*<!DOCTYPE html/i.test(text)) throw new Error('HTML login page');
+            return { ...j, parsed: parseMainRosterSheetCsv(text, j.period) };
+          })
+        );
+
+        let updatedAny = false;
+        const grouped = { yangguang: {}, mission: {} };
+        results.forEach(r => {
+          if (r.status === 'fulfilled' && r.value.parsed.rows.length) {
+            grouped[r.value.group][r.value.period] = r.value.parsed;
+            updatedAny = true;
+          }
+        });
+
+        ['yangguang', 'mission'].forEach(g => {
+          const livePeriods = grouped[g];
+          const periodKeys = Object.keys(livePeriods);
+          if (!periodKeys.length) return;
+
+          const base = ROSTER_DATA[g] || { title: g === 'yangguang' ? '揚光之家' : '使命之家', notice: '', updated: '-', rows: [] };
+          const keptRows = (base.rows || []).filter(r => !livePeriods[r.period]);
+          const mergedRows = [...keptRows];
+          const noticesByPeriod = { ...(base.noticesByPeriod || {}) };
+          let latestUpdated = base.updated || '';
+
+          ['1112', '0102'].forEach(p => {
+            if (!livePeriods[p]) return;
+            mergedRows.push(...livePeriods[p].rows);
+            noticesByPeriod[p] = {
+              fellowship: livePeriods[p].notices.fellowship || (noticesByPeriod[p] && noticesByPeriod[p].fellowship) || '',
+              home: livePeriods[p].notices.home || (noticesByPeriod[p] && noticesByPeriod[p].home) || ''
+            };
+            if (livePeriods[p].updated && livePeriods[p].updated > latestUpdated) {
+              latestUpdated = livePeriods[p].updated;
+            }
+          });
+
+          mergedRows.sort((a, b) => {
+            const da = parseDate(a['日期']);
+            const db = parseDate(b['日期']);
+            if (da && db) return da.getTime() - db.getTime();
+            return 0;
+          });
+
+          const latestNoticePeriod = livePeriods['0102'] || livePeriods['1112'];
+          ROSTER_DATA[g] = {
+            ...base,
+            rows: mergedRows,
+            noticesByPeriod,
+            notices: {
+              fellowship: (latestNoticePeriod && latestNoticePeriod.notices.fellowship) || (base.notices && base.notices.fellowship) || '',
+              home: (latestNoticePeriod && latestNoticePeriod.notices.home) || (base.notices && base.notices.home) || ''
+            },
+            updated: latestUpdated || base.updated
+          };
+        });
+
+        return updatedAny;
+      }
+
+      async function loadRosterData() {
+        let loadedFallback = false;
+        try {
+          const res = await fetch('./data/roster.json', { cache: 'no-store' });
+          if (res.ok) {
+            ROSTER_DATA = await res.json();
+            loadedFallback = true;
+          }
+        } catch (err) {
+          console.error('Failed to load fallback roster.json:', err);
+        }
+
+        // 即時同步 Google Sheet（離線時保留 roster.json 作為備援）
+        try {
+          const liveOk = await syncLiveRosterData();
+          if (liveOk) return true;
+        } catch (err) {
+          console.error('Live sheet sync failed:', err);
+        }
+
+        if (loadedFallback) return true;
+
+        elTrack.innerHTML = `
+          <div class="carousel-slide">
+            <div class="flex-1 bg-white/80 rounded-[26px] border-2 border-white flex flex-col items-center justify-center p-6 text-center gap-2 shadow-sm">
+              <div class="text-4xl">⚠️</div>
+              <div class="text-lg font-black text-slate-700">事奉表資料載入失敗</div>
+              <div class="text-xs font-bold text-slate-500">請檢查網路連線後重新整理頁面</div>
+            </div>
+          </div>`;
+        return false;
       }
 
       function setupServiceWorker() {
