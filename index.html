@@ -203,8 +203,8 @@
     }
 
     .fluid-role-value {
-      font-size: clamp(0.95rem, 4.2vw, 1.35rem);
-      line-height: 1.15;
+      font-size: clamp(1.25rem, 5.4vw, 1.75rem);
+      line-height: 1.2;
       word-break: break-word;
       overflow-wrap: anywhere;
     }
@@ -274,9 +274,9 @@
   <header class="app-header shrink-0 z-20 pb-1 flex flex-col gap-1.5 max-w-[600px] md:max-w-[760px] lg:max-w-[920px] w-full mx-auto">
     <!-- 第一列：標題、主題按鈕、視圖切換 -->
     <div class="glass-bar rounded-[18px] p-1 border border-white/90 shadow-sm flex items-center justify-between gap-1.5">
-      <div class="flex items-center gap-1 pl-1.5 shrink-0">
-        <span class="text-lg sm:text-xl" id="brandIcon">🍭</span>
-        <span class="font-black text-[14px] sm:text-[15px] tracking-tight whitespace-nowrap" id="brandTitle">事奉表</span>
+      <div class="flex items-center gap-1.5 pl-2 shrink-0">
+        <span class="text-xl sm:text-2xl" id="brandIcon">☀️</span>
+        <span class="font-black text-[18px] sm:text-[21px] tracking-tight whitespace-nowrap" id="brandTitle">揚光事奉表</span>
       </div>
       <div class="flex items-center gap-1 min-w-0">
         <button id="themeBtn" type="button" aria-label="切換配色主題" title="切換配色主題"
@@ -467,6 +467,112 @@
         關閉
       </button>
     </div>
+  </div>
+
+  <!-- 隱藏頁面解鎖彈跳視窗 -->
+  <div id="unlockModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <form id="unlockForm" class="modal-card bg-white rounded-[26px] max-w-[340px] w-full p-5 shadow-2xl border-2 border-white flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 id="unlockTitle" class="text-[18px] font-black flex items-center gap-2">
+          <span>🔒</span> 輸入密碼
+        </h2>
+        <button id="closeUnlockBtn" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+      <input id="unlockInput" type="password" autocomplete="current-password" placeholder="請輸入同工密碼"
+        class="w-full h-11 rounded-[14px] border-2 border-slate-200 px-3.5 text-[15px] font-bold text-slate-800 outline-none focus:border-amber-400" />
+      <div id="unlockError" class="hidden text-[12px] font-bold text-rose-600"></div>
+      <button id="unlockSubmitBtn" type="submit"
+        class="w-full py-2.5 rounded-[16px] bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-[15px] shadow-md active:scale-95 transition">
+        解鎖
+      </button>
+    </form>
+  </div>
+
+  <!-- 隱藏頁面一：團契及週策輪值 -->
+  <div id="planningView" class="hidden fixed inset-0 z-40 flex flex-col p-3 sm:p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-[26px] max-w-[760px] w-full mx-auto flex-1 min-h-0 flex flex-col shadow-2xl border-2 border-white overflow-hidden">
+      <div class="shrink-0 px-4 py-3 border-b border-slate-200/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="text-[17px] sm:text-[19px] font-black truncate">📋 團契及週策輪值</h2>
+          <div id="planningMeta" class="text-[11px] font-bold text-slate-400">長按卡片可複製訊息</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="copyPlanningBtn" type="button"
+            class="px-2.5 py-1.5 rounded-full bg-amber-400 text-amber-950 text-[12px] font-black shadow-xs active:scale-95 transition">
+            📋 複製
+          </button>
+          <button id="refreshPlanningBtn" type="button"
+            class="px-2.5 py-1.5 rounded-full bg-amber-100 text-amber-900 text-[12px] font-black active:scale-95 transition">
+            🔄
+          </button>
+          <button id="closePlanningBtn" type="button"
+            class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[12px] font-black active:scale-95 transition">
+            關閉
+          </button>
+        </div>
+      </div>
+      <!-- 週次編號切換 + 負責人篩選列 -->
+      <div class="shrink-0 px-3 sm:px-4 py-2 border-b border-slate-200/60 bg-slate-50/70 flex flex-col gap-1.5">
+        <div class="flex items-center gap-2">
+          <button id="planningPrevBtn" type="button" aria-label="上一週次"
+            class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 text-xl font-black flex items-center justify-center shadow-xs active:scale-90 transition disabled:opacity-30">
+            ‹
+          </button>
+          <select id="planningWeekSelect" aria-label="選擇週次編號"
+            class="flex-1 min-w-0 h-9 rounded-[12px] border border-slate-200 bg-white px-2.5 text-[14px] font-black text-slate-800 outline-none">
+            <option value="">載入中...</option>
+          </select>
+          <button id="planningNextBtn" type="button" aria-label="下一週次"
+            class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-700 text-xl font-black flex items-center justify-center shadow-xs active:scale-90 transition disabled:opacity-30">
+            ›
+          </button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <select id="planningNameSelect" aria-label="篩選負責人"
+            class="flex-1 min-w-0 h-9 rounded-[12px] border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-800 outline-none">
+            <option value="">🔍 篩選負責人（全部顯示）</option>
+          </select>
+          <button id="planningClearNameBtn" type="button"
+            class="shrink-0 h-9 px-2.5 rounded-[12px] border border-slate-200 bg-white text-[12px] font-black text-slate-600 active:scale-95 transition whitespace-nowrap">
+            清除
+          </button>
+        </div>
+      </div>
+      <div id="planningList" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 flex flex-col gap-3 no-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- 隱藏頁面二：聚會訊息範本 -->
+  <div id="templateView" class="hidden fixed inset-0 z-40 flex flex-col p-3 sm:p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-[26px] max-w-[680px] w-full mx-auto flex-1 min-h-0 flex flex-col shadow-2xl border-2 border-white overflow-hidden">
+      <div class="shrink-0 px-4 py-3 border-b border-slate-200/70 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="text-[17px] sm:text-[19px] font-black truncate">📝 最近聚會訊息範本</h2>
+          <div id="templateMeta" class="text-[11px] font-bold text-slate-400">長按文字區或點按鈕複製</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="copyTemplateBtn" type="button"
+            class="px-3 py-1.5 rounded-full bg-amber-400 text-amber-950 text-[12px] font-black shadow-xs active:scale-95 transition">
+            📋 複製
+          </button>
+          <button id="closeTemplateBtn" type="button"
+            class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 text-[12px] font-black active:scale-95 transition">
+            關閉
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 no-scrollbar">
+        <pre id="templateText" class="whitespace-pre-wrap break-words font-sans text-[14px] leading-relaxed font-medium bg-slate-50 border-2 border-slate-200 rounded-[18px] p-4 text-slate-800 select-all"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 複製成功提示 Toast -->
+  <div id="copyToast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-20 z-[60] px-4 py-2 rounded-full bg-slate-900/90 text-white text-[13px] font-black shadow-lg whitespace-nowrap">
+    ✅ 已複製
   </div>
 
   <!-- 所有 JavaScript 程式碼與資料嚴格封裝於此單一 <script> 標籤內 -->
@@ -881,11 +987,67 @@
         if (!rows.length) return 0;
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        const upcoming = rows.findIndex(r => {
+        let upcomingIdx = -1;
+        let upcomingDiff = Infinity;
+        let closestIdx = 0;
+        let closestDiff = Infinity;
+        rows.forEach((r, idx) => {
           const d = parseDate(r['日期']);
-          return d && d >= today;
+          if (!d) return;
+          const diff = d.getTime() - today.getTime();
+          if (diff >= 0 && diff < upcomingDiff) {
+            upcomingDiff = diff;
+            upcomingIdx = idx;
+          }
+          const absDiff = Math.abs(diff);
+          if (absDiff < closestDiff) {
+            closestDiff = absDiff;
+            closestIdx = idx;
+          }
         });
-        return upcoming >= 0 ? upcoming : 0;
+        return upcomingIdx >= 0 ? upcomingIdx : closestIdx;
+      }
+
+      function selectNearestPeriodAndIndex() {
+        const groupRows = (ROSTER_DATA[state.group] && ROSTER_DATA[state.group].rows) || [];
+        if (!groupRows.length) {
+          state.currentIndex = 0;
+          return;
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        let bestRow = null;
+        let bestUpcomingDiff = Infinity;
+        let closestAnyRow = null;
+        let closestAnyDiff = Infinity;
+
+        groupRows.forEach(r => {
+          const d = parseDate(r['日期']);
+          if (!d) return;
+          const diff = d.getTime() - today.getTime();
+          if (diff >= 0 && diff < bestUpcomingDiff) {
+            bestUpcomingDiff = diff;
+            bestRow = r;
+          }
+          const absDiff = Math.abs(diff);
+          if (absDiff < closestAnyDiff) {
+            closestAnyDiff = absDiff;
+            closestAnyRow = r;
+          }
+        });
+
+        const targetRow = bestRow || closestAnyRow;
+        if (targetRow && targetRow.period) {
+          state.period = targetRow.period;
+        }
+        const filtered = getFilteredRows();
+        if (targetRow) {
+          const idx = filtered.findIndex(r => r['日期'] === targetRow['日期'] && r.type === targetRow.type);
+          state.currentIndex = idx >= 0 ? idx : findNearestWeekendIndex(filtered);
+        } else {
+          state.currentIndex = findNearestWeekendIndex(filtered);
+        }
       }
 
       function getActiveTheme() {
@@ -898,8 +1060,13 @@
       function applyThemeUI() {
         const theme = getActiveTheme();
         document.body.className = `${theme.bodyClass} flex flex-col`;
-        elBrandIcon.textContent = state.group === 'all' ? '🌟' : theme.brandIcon;
-        elBrandTitle.textContent = state.group === 'all' ? '少年團' : theme.brandTitle;
+        const groupBrand = state.group === 'all'
+          ? { icon: '🌟', title: '少年團' }
+          : (state.group === 'mission'
+            ? { icon: '🌊', title: '使命事奉表' }
+            : { icon: '☀️', title: '揚光事奉表' });
+        elBrandIcon.textContent = groupBrand.icon;
+        elBrandTitle.textContent = groupBrand.title;
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
           const active = btn.dataset.group === state.group;
@@ -990,9 +1157,9 @@
             const empty = isEmptyVal(val);
             const isMe = activeName && String(val || '').trim() === activeName;
             return `
-              <div class="rounded-[10px] px-2 py-1 border ${isMe ? 'bg-amber-300 text-amber-950 border-amber-500 font-black' : 'bg-white/45 border-black/5'} flex items-center justify-between gap-1 text-[11px] min-w-0">
+              <div class="rounded-[10px] px-2 py-1.5 border ${isMe ? 'bg-amber-300 text-amber-950 border-amber-500 font-black' : 'bg-white/45 border-black/5'} flex items-center justify-between gap-1 text-[11px] min-w-0">
                 <span class="opacity-75 shrink-0">${f.icon}${escapeHtml(f.label)}</span>
-                <span class="font-black truncate ${empty ? 'opacity-40' : ''}">${empty ? '-' : escapeHtml(val)}</span>
+                <span class="text-[13px] sm:text-[14px] font-black truncate ${empty ? 'opacity-40' : ''}">${empty ? '-' : escapeHtml(val)}</span>
               </div>
             `;
           }).join('');
@@ -1641,13 +1808,747 @@
         });
       }
 
+      // ============================================================
+      // 隱藏頁面（AES-256-GCM 加密檔案＋秘密入口）
+      // 入口一（團契及週策輪值）：連點標題 5 下（或 #planning）
+      // 入口二（最近聚會訊息範本）：開啟右下 i 視窗後，連點「更新日期」5 下（或 #template）
+      // ============================================================
+      const elUnlockModal = document.getElementById('unlockModal');
+      const elUnlockForm = document.getElementById('unlockForm');
+      const elUnlockTitle = document.getElementById('unlockTitle');
+      const elUnlockInput = document.getElementById('unlockInput');
+      const elUnlockError = document.getElementById('unlockError');
+      const elCloseUnlockBtn = document.getElementById('closeUnlockBtn');
+      const elPlanningView = document.getElementById('planningView');
+      const elPlanningMeta = document.getElementById('planningMeta');
+      const elPlanningList = document.getElementById('planningList');
+      const elPlanningWeekSelect = document.getElementById('planningWeekSelect');
+      const elPlanningNameSelect = document.getElementById('planningNameSelect');
+      const elPlanningClearNameBtn = document.getElementById('planningClearNameBtn');
+      const elPlanningPrevBtn = document.getElementById('planningPrevBtn');
+      const elPlanningNextBtn = document.getElementById('planningNextBtn');
+      const elCopyPlanningBtn = document.getElementById('copyPlanningBtn');
+      const elRefreshPlanningBtn = document.getElementById('refreshPlanningBtn');
+      const elClosePlanningBtn = document.getElementById('closePlanningBtn');
+      const elTemplateView = document.getElementById('templateView');
+      const elTemplateMeta = document.getElementById('templateMeta');
+      const elTemplateText = document.getElementById('templateText');
+      const elCopyTemplateBtn = document.getElementById('copyTemplateBtn');
+      const elCloseTemplateBtn = document.getElementById('closeTemplateBtn');
+      const elCopyToast = document.getElementById('copyToast');
+
+      const hiddenState = {
+        data: null,
+        planningRows: null,
+        planningIndex: 0,
+        planningSelectedName: '',
+        pendingTarget: null
+      };
+
+      const BIBLE_BOOK_MAP = {
+        創世記: 'GEN', 創: 'GEN', 出埃及記: 'EXO', 出: 'EXO', 利未記: 'LEV', 利: 'LEV',
+        民數記: 'NUM', 民: 'NUM', 申命記: 'DEU', 申: 'DEU', 約書亞記: 'JOS', 書: 'JOS',
+        士師記: 'JDG', 士: 'JDG', 路得記: 'RUT', 得: 'RUT', 撒母耳記上: '1SA', 撒上: '1SA',
+        撒母耳記下: '2SA', 撒下: '2SA', 列王紀上: '1KI', 王上: '1KI', 列王紀下: '2KI', 王下: '2KI',
+        歷代志上: '1CH', 代上: '1CH', 歷代志下: '2CH', 代下: '2CH', 以斯拉記: 'EZR', 拉: 'EZR',
+        尼希米記: 'NEH', 尼: 'NEH', 以斯帖記: 'EST', 斯: 'EST', 約伯記: 'JOB', 伯: 'JOB',
+        詩篇: 'PSA', 詩: 'PSA', 箴言: 'PRO', 箴: 'PRO', 傳道書: 'ECC', 傳: 'ECC',
+        雅歌: 'SNG', 歌: 'SNG', 以賽亞書: 'ISA', 賽: 'ISA', 耶利米書: 'JER', 耶: 'JER',
+        耶利米哀歌: 'LAM', 哀: 'LAM', 以西結書: 'EZK', 結: 'EZK', 但以理書: 'DAN', 但: 'DAN',
+        何西阿書: 'HOS', 何: 'HOS', 約珥書: 'JOL', 珥: 'JOL', 阿摩司書: 'AMO', 摩: 'AMO',
+        俄巴底亞書: 'OBA', 俄: 'OBA', 約拿書: 'JON', 拿: 'JON', 彌迦書: 'MIC', 彌: 'MIC',
+        那鴻書: 'NAM', 鴻: 'NAM', 哈巴谷書: 'HAB', 哈: 'HAB', 西番雅書: 'ZEP', 番: 'ZEP',
+        哈該書: 'HAG', 該: 'HAG', 撒迦利亞書: 'ZEC', 亞: 'ZEC', 瑪拉基書: 'MAL', 瑪: 'MAL',
+        馬太福音: 'MAT', 太: 'MAT', 馬可福音: 'MRK', 可: 'MRK', 路加福音: 'LUK', 路: 'LUK',
+        約翰福音: 'JHN', 約: 'JHN', 使徒行傳: 'ACT', 徒: 'ACT', 羅馬書: 'ROM', 羅: 'ROM',
+        哥林多前書: '1CO', 林前: '1CO', 哥林多後書: '2CO', 林後: '2CO', 加拉太書: 'GAL', 加: 'GAL',
+        以弗所書: 'EPH', 弗: 'EPH', 腓立比書: 'PHP', 腓: 'PHP', 歌羅西書: 'COL', 西: 'COL',
+        帖撒羅尼迦前書: '1TH', 帖前: '1TH', 帖撒羅尼迦後書: '2TH', 帖後: '2TH',
+        提摩太前書: '1TI', 提前: '1TI', 提摩太後書: '2TI', 提後: '2TI', 提多書: 'TIT', 多: 'TIT',
+        腓利門書: 'PHM', 門: 'PHM', 希伯來書: 'HEB', 來: 'HEB', 雅各書: 'JAS', 雅: 'JAS',
+        彼得前書: '1PE', 彼前: '1PE', 彼得後書: '2PE', 彼後: '2PE',
+        約翰一書: '1JN', 約一: '1JN', 約翰二書: '2JN', 約二: '2JN', 約翰三書: '3JN', 約三: '3JN',
+        猶大書: 'JUD', 猶: 'JUD', 啟示錄: 'REV', 啟: 'REV'
+      };
+
+      function buildRcuvUrl(refStr) {
+        const cleaned = String(refStr || '').replace(/\s+/g, ' ').trim();
+        const m = cleaned.match(/^([\u4e00-\u9fff]+)\s*(\d+)\s*[:：]/);
+        if (!m) return 'https://rcuv.hkbs.org.hk/';
+        const code = BIBLE_BOOK_MAP[m[1].trim()];
+        if (!code) return 'https://rcuv.hkbs.org.hk/';
+        return `https://rcuv.hkbs.org.hk/RCUV2/${code}/${Number(m[2])}/`;
+      }
+
+      function parseCsvText(text) {
+        const rows = [];
+        let row = [];
+        let cell = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(cell);
+              cell = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(cell);
+              rows.push(row);
+              row = [];
+              cell = '';
+            } else {
+              cell += ch;
+            }
+          }
+        }
+        if (cell.length > 0 || row.length > 0) {
+          row.push(cell);
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function parsePlanningCsv(csvText) {
+        const cleaned = String(csvText || '').replace(/^\uFEFF/, '');
+        const csvRows = parseCsvText(cleaned);
+        if (!csvRows.length) return [];
+
+        // Exact column mapping for「團契及週策輪值」:
+        // A(0): 週次編號, B(1): 較早的週次日期, C(2): 週次名稱, D(3): 主題經文,
+        // E(4): 主題, G(6): 週次死線, H(7): 建議詩歌, I(8): 負責人
+        const out = [];
+        for (let i = 0; i < csvRows.length; i++) {
+          const r = csvRows[i];
+          if (!r || !r.length) continue;
+          const code = String(r[0] ?? '').replace(/^\uFEFF/, '').trim();
+          // Skip header or empty rows; match week codes like 202701, 2027-01, 2027/01
+          if (!code || !/^\d{4}[-_\/]?\d{1,2}[A-Za-z0-9-]*$/.test(code)) continue;
+
+          const obj = {
+            '週次編號': code,
+            '較早的週次日期': String(r[1] ?? '').trim(),
+            '週次名稱': String(r[2] ?? '').trim(),
+            '主題經文': String(r[3] ?? '').trim(),
+            '主題': String(r[4] ?? '').trim(),
+            '週次死線': String(r[6] ?? '').trim(),
+            '建議詩歌': String(r[7] ?? '').trim(),
+            '負責人': String(r[8] ?? '').trim()
+          };
+          obj['經文網址'] = buildRcuvUrl(obj['主題經文']);
+          out.push(obj);
+        }
+
+        if (!out.length) {
+          const sampleA = csvRows
+            .slice(0, 5)
+            .map((r, idx) => `列${idx + 1}: "${String(r[0] ?? '').trim().slice(0, 20)}"`)
+            .join('、');
+          throw new Error(`找不到週次編號（可能抓錯分頁 gid）。讀取到 ${csvRows.length} 列，A 欄前幾筆：${sampleA}`);
+        }
+        return out;
+      }
+
+      let toastTimer = null;
+      function showCopyToast(msg) {
+        elCopyToast.textContent = msg || '✅ 已複製';
+        elCopyToast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => elCopyToast.classList.add('hidden'), 1800);
+      }
+
+      function attachLongPressCopy(element, getText, toastMsg) {
+        let timer = null;
+        let fired = false;
+        const start = () => {
+          fired = false;
+          timer = setTimeout(() => {
+            fired = true;
+            const text = getText();
+            if (!text) return;
+            copyTextToClipboard(text).then(() => {
+              if (navigator.vibrate) navigator.vibrate(25);
+              showCopyToast(toastMsg || '✅ 已複製訊息');
+            }).catch(() => {
+              showCopyToast('⚠️ 複製失敗，請手動複製');
+            });
+          }, 500);
+        };
+        const cancel = () => {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        };
+        element.addEventListener('touchstart', start, { passive: true });
+        element.addEventListener('touchend', cancel, { passive: true });
+        element.addEventListener('touchmove', cancel, { passive: true });
+        element.addEventListener('mousedown', (e) => {
+          if (e.button === 0) start();
+        });
+        element.addEventListener('mouseup', cancel);
+        element.addEventListener('mouseleave', cancel);
+        element.addEventListener('contextmenu', (e) => {
+          if (fired) e.preventDefault();
+        });
+      }
+
+      function createMultiTapTrigger(el, requiredTaps, onTrigger) {
+        let count = 0;
+        let timer = null;
+        el.addEventListener('click', () => {
+          count += 1;
+          clearTimeout(timer);
+          if (count >= requiredTaps) {
+            count = 0;
+            onTrigger();
+            return;
+          }
+          timer = setTimeout(() => { count = 0; }, 1800);
+        });
+      }
+
+      function base64ToUint8Array(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      async function decryptHiddenData(passphrase) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('此瀏覽器不支援 Web Crypto 解密（請使用 HTTPS 或 localhost）。');
+        }
+        const res = await fetch('./data/hidden.enc.json', { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error('尚未建立加密資料檔 data/hidden.enc.json。');
+        }
+        const env = await res.json();
+        const salt = base64ToUint8Array(env.salt);
+        const iv = base64ToUint8Array(env.iv);
+        const ct = base64ToUint8Array(env.ct);
+        const iter = Number(env.iter || 150000);
+
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(passphrase),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        let plainBuf;
+        try {
+          plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, ct);
+        } catch {
+          throw new Error('密碼不正確，請再試一次。');
+        }
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function parseSlashDate(dateStr) {
+        const m = String(dateStr || '').match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+
+      function getVerseEntryForRef(refStr) {
+        const verses = (hiddenState.data && hiddenState.data.verses) || {};
+        const key = String(refStr || '').replace(/[\s　]+/g, '').trim();
+        return verses[key] || verses[refStr] || null;
+      }
+
+      function getMainOwnersForPlanningRow(row) {
+        const d = parseSlashDate(row['較早的週次日期']);
+        if (!d) return { yg: [], ms: [], all: [] };
+        const sameDate = (r) => {
+          const rd = parseDate(r['日期']);
+          return rd && rd.getFullYear() === d.getFullYear() && rd.getMonth() === d.getMonth() && rd.getDate() === d.getDate();
+        };
+        const pickOwners = (rows) => {
+          const hit = (rows || []).find(sameDate);
+          if (!hit || hit.isSpecial) return [];
+          return [hit['負責人1'], hit['負責人2']]
+            .map(v => String(v || '').trim())
+            .filter(v => v && v !== '-');
+        };
+        const yg = pickOwners(ROSTER_DATA.yangguang.rows);
+        const ms = pickOwners(ROSTER_DATA.mission.rows);
+        return { yg, ms, all: Array.from(new Set([...yg, ...ms])) };
+      }
+
+      function formatPlanningCopyMessage(row) {
+        const weekId = row['週次編號'] || '';
+        const weekName = row['週次名稱'] || '';
+        const title = [weekId, weekName].filter(Boolean).join(' ') || '團契及週策輪值';
+        const verseEntry = getVerseEntryForRef(row['主題經文']);
+        const verseText = (verseEntry && verseEntry.text) || row['經文內容'] || '';
+        const verseUrl = (verseEntry && verseEntry.url) || row['經文網址'] || '';
+        const mainOwners = getMainOwnersForPlanningRow(row);
+        const lines = [
+          `📋 週策輪值｜${title}`,
+          `• 負責人：${row['負責人'] || '-'}`,
+          `• 較早的週次日期：${row['較早的週次日期'] || '-'}`,
+          `• 週次死線：${row['週次死線'] || '-'}`,
+          `• 主題經文：${row['主題經文'] || '-'}`,
+          `• 主題：${row['主題'] || '-'}`,
+          `• 建議詩歌：${row['建議詩歌'] || '-'}`
+        ];
+        if (mainOwners.yg.length) lines.push(`• 揚光負責人：${mainOwners.yg.join('、')}`);
+        if (mainOwners.ms.length) lines.push(`• 使命負責人：${mainOwners.ms.join('、')}`);
+        if (verseText) {
+          lines.push('', `📖 經文（和合本修訂版）：\n${verseText}`);
+        }
+        if (verseUrl) {
+          lines.push(`• 經文連結：${verseUrl}`);
+        }
+        return lines.join('\n');
+      }
+
+      function getFilteredPlanningRows() {
+        const all = Array.isArray(hiddenState.planningRows) ? hiddenState.planningRows : [];
+        const target = hiddenState.planningSelectedName;
+        if (!target) return all;
+        return all.filter(r => {
+          const owner = String(r['負責人'] || '').trim();
+          const mainOwners = getMainOwnersForPlanningRow(r).all;
+          return owner === target || owner.includes(target) || mainOwners.includes(target);
+        });
+      }
+
+      function renderPlanningNameOptions() {
+        const all = Array.isArray(hiddenState.planningRows) ? hiddenState.planningRows : [];
+        const set = new Set();
+        all.forEach(r => {
+          const raw = String(r['負責人'] || '').trim();
+          if (raw) {
+            raw.split(/[、,，\/&＋+]+/).map(s => s.trim()).filter(Boolean).forEach(n => set.add(n));
+          }
+          getMainOwnersForPlanningRow(r).all.forEach(n => set.add(n));
+        });
+        const names = Array.from(set).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+        const prev = hiddenState.planningSelectedName;
+        elPlanningNameSelect.innerHTML = '<option value="">🔍 篩選負責人（全部顯示）</option>' +
+          names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+        elPlanningNameSelect.value = prev && names.includes(prev) ? prev : '';
+      }
+
+      function renderSelectedPlanningCard() {
+        renderPlanningNameOptions();
+        const items = getFilteredPlanningRows();
+        if (!items.length) {
+          elPlanningWeekSelect.innerHTML = '<option value="">無符合資料</option>';
+          elPlanningPrevBtn.disabled = true;
+          elPlanningNextBtn.disabled = true;
+          elPlanningList.innerHTML = `<div class="text-center py-8 font-bold text-slate-500">暫無符合條件的「團契及週策輪值」資料。</div>`;
+          return;
+        }
+
+        const idx = Math.max(0, Math.min(hiddenState.planningIndex, items.length - 1));
+        hiddenState.planningIndex = idx;
+        const row = items[idx];
+
+        elPlanningWeekSelect.innerHTML = items.map((r, i) => {
+          const id = r['週次編號'] || `#${i + 1}`;
+          const name = r['週次名稱'] ? ` · ${r['週次名稱']}` : '';
+          return `<option value="${i}" ${i === idx ? 'selected' : ''}>${escapeHtml(id + name)}</option>`;
+        }).join('');
+        elPlanningPrevBtn.disabled = idx <= 0;
+        elPlanningNextBtn.disabled = idx >= items.length - 1;
+
+        const theme = getActiveTheme();
+        const heroGrad = theme.heroGradients[idx % theme.heroGradients.length];
+        const verseEntry = getVerseEntryForRef(row['主題經文']);
+        const verseUrl = (verseEntry && verseEntry.url) || row['經文網址'] || 'https://rcuv.hkbs.org.hk/';
+        const verseText = (verseEntry && verseEntry.text) || row['經文內容'] || '';
+
+        const mainOwners = getMainOwnersForPlanningRow(row);
+        const detailFields = [
+          { key: '負責人', icon: '👑', val: row['負責人'] || '-' },
+          { key: '週次編號', icon: '🔢', val: row['週次編號'] || '-' },
+          { key: '較早的週次日期', icon: '📅', val: row['較早的週次日期'] || '-' },
+          { key: '週次死線', icon: '⏰', val: row['週次死線'] || '-' },
+          { key: '主題經文', icon: '📖', val: row['主題經文'] || '-' },
+          { key: '主題', icon: '💡', val: row['主題'] || '-' },
+          { key: '建議詩歌', icon: '🎵', val: row['建議詩歌'] || '-' },
+          ...(mainOwners.yg.length ? [{ key: '揚光負責人', icon: '☀️', val: mainOwners.yg.join('、') }] : []),
+          ...(mainOwners.ms.length ? [{ key: '使命負責人', icon: '🌊', val: mainOwners.ms.join('、') }] : [])
+        ];
+
+        // Upcoming events list (from today onwards, or all filtered items if none upcoming)
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const upcomingList = items
+          .map((r, i) => ({ r, i, d: parseSlashDate(r['較早的週次日期']) }))
+          .filter(x => !x.d || x.d >= today);
+        const listToShow = upcomingList.length ? upcomingList : items.map((r, i) => ({ r, i }));
+
+        const upcomingHtml = listToShow.map(({ r, i }) => {
+          const active = i === idx;
+          const palette = theme.tilePalettes[i % theme.tilePalettes.length];
+          return `
+            <div data-select-plan="${i}"
+              class="plan-list-item rounded-[16px] border-2 px-3 py-2.5 tile-shadow flex items-center justify-between gap-2 cursor-pointer transition ${active ? 'ring-2 ring-amber-400 ' : ''}${palette}">
+              <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[12px] font-black bg-white/80 text-slate-800 px-2 py-0.5 rounded-full">${escapeHtml(r['週次編號'] || '-')}</span>
+                  <span class="text-[12px] font-bold opacity-80">${escapeHtml(r['較早的週次日期'] || '-')}</span>
+                  ${r['負責人'] ? `<span class="text-[11px] font-black bg-black/10 px-2 py-0.5 rounded-full">👑 ${escapeHtml(r['負責人'])}</span>` : ''}
+                </div>
+                <div class="text-[15px] font-black truncate">${escapeHtml(r['週次名稱'] || '未命名週次')}</div>
+                ${r['週次死線'] ? `<div class="text-[11px] font-bold opacity-75">⏰ 死線：${escapeHtml(r['週次死線'])}</div>` : ''}
+              </div>
+              <button type="button" data-copy-plan-item="${i}"
+                class="shrink-0 text-[11px] font-black px-2.5 py-1.5 rounded-full bg-white/90 text-slate-800 border border-black/10 active:scale-95 transition">
+                📋 複製
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        elPlanningList.innerHTML = `
+          <article id="planningActiveCard" class="rounded-[22px] flex flex-col gap-2.5 select-none">
+            <div class="rounded-[20px] bg-gradient-to-r ${heroGrad} text-white px-4 py-3 candy-shadow flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[12px] font-black bg-white/25 px-2.5 py-0.5 rounded-full">🔢 ${escapeHtml(row['週次編號'] || '-')}</span>
+                <span class="text-[12px] font-black bg-black/15 px-2.5 py-0.5 rounded-full">📅 ${escapeHtml(row['較早的週次日期'] || '-')}</span>
+              </div>
+              <h3 class="text-[20px] sm:text-[22px] font-black leading-tight">${escapeHtml(row['週次名稱'] || '未命名週次')}</h3>
+            </div>
+            <div class="bento-grid">
+              ${detailFields.map((f, fIdx) => {
+                const palette = theme.tilePalettes[(fIdx + idx) % theme.tilePalettes.length];
+                return `
+                  <div class="rounded-[16px] border-2 px-3 py-2.5 tile-shadow flex flex-col justify-center min-w-0 ${palette}">
+                    <div class="fluid-role-label font-bold opacity-80 flex items-center gap-1 mb-0.5">
+                      <span>${f.icon}</span><span>${f.key}</span>
+                    </div>
+                    <div class="text-[15px] sm:text-[17px] font-black break-words leading-snug">
+                      ${escapeHtml(f.val)}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="rounded-[16px] bg-sky-50 border-2 border-sky-200 px-3.5 py-2.5 text-[13px] flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-black text-sky-900">📖 主題經文（RCUV）</span>
+                <a href="${escapeHtml(verseUrl)}" target="_blank" rel="noopener noreferrer"
+                  class="text-[12px] font-black text-sky-700 underline shrink-0">開啟和合本修訂版 ↗</a>
+              </div>
+              ${verseText ? `<div class="text-slate-700 leading-relaxed whitespace-pre-wrap select-text">${escapeHtml(verseText)}</div>` : `<div class="text-slate-500 font-bold text-[12px]">點擊右上方連結即可查看和合本修訂版經文</div>`}
+            </div>
+          </article>
+          <div class="flex flex-col gap-2 pt-2 border-t border-slate-200/80">
+            <div class="text-[13px] font-black text-slate-600 px-1">🗓️ 即將到來的週次（${listToShow.length}）</div>
+            ${upcomingHtml}
+          </div>
+        `;
+
+        const card = document.getElementById('planningActiveCard');
+        if (card) {
+          attachLongPressCopy(
+            card,
+            () => formatPlanningCopyMessage(row),
+            '✅ 已複製本週輪值訊息'
+          );
+        }
+        elPlanningList.querySelectorAll('[data-select-plan]').forEach(el => {
+          el.addEventListener('click', () => {
+            hiddenState.planningIndex = Number(el.dataset.selectPlan);
+            renderSelectedPlanningCard();
+            elPlanningList.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+          attachLongPressCopy(
+            el,
+            () => formatPlanningCopyMessage(items[Number(el.dataset.selectPlan)]),
+            '✅ 已複製本週輪值訊息'
+          );
+        });
+        elPlanningList.querySelectorAll('[data-copy-plan-item]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const item = items[Number(btn.dataset.copyPlanItem)];
+            if (!item) return;
+            copyTextToClipboard(formatPlanningCopyMessage(item)).then(() => {
+              showCopyToast('✅ 已複製本週輪值訊息');
+            });
+          });
+        });
+      }
+
+      async function renderPlanningView(forceReload = false) {
+        const data = hiddenState.data || {};
+        elPlanningMeta.textContent = `切換週次編號 · 點右上複製或長按卡片`;
+
+        let items = Array.isArray(hiddenState.planningRows) ? hiddenState.planningRows : null;
+        if (!items || forceReload) {
+          if (data.sheetUrl) {
+            elPlanningList.innerHTML = `<div class="text-center py-10 font-bold text-slate-500">⏳ 正在從 Google Sheet 即時載入...</div>`;
+            try {
+              const res = await fetch(data.sheetUrl, { cache: 'no-store' });
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const csvText = await res.text();
+              if (/^\s*<!DOCTYPE html/i.test(csvText)) {
+                throw new Error('試算表回傳登入頁面，請將 Google Sheet 設為「知道連結的任何人可檢視」或「發布至網路 CSV」。');
+              }
+              items = parsePlanningCsv(csvText);
+              hiddenState.planningRows = items;
+              elPlanningMeta.textContent = `即時同步成功（共 ${items.length} 週）· 點右上複製或長按`;
+            } catch (err) {
+              elPlanningList.innerHTML = `
+                <div class="rounded-[18px] border-2 border-rose-200 bg-rose-50 p-4 text-center flex flex-col gap-2">
+                  <div class="font-black text-rose-800">⚠️ 無法讀取 Google Sheet</div>
+                  <div class="text-[12px] font-bold text-rose-700">${escapeHtml(err.message || '請檢查網路連線或試算表分享權限')}</div>
+                </div>`;
+              return;
+            }
+          } else {
+            items = Array.isArray(data.planning) ? data.planning : [];
+            hiddenState.planningRows = items;
+          }
+
+          // Auto-select nearest upcoming week on load/reload
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          let nearestIdx = items.findIndex(r => {
+            const d = parseSlashDate(r['較早的週次日期']);
+            return d && d >= today;
+          });
+          if (nearestIdx < 0) nearestIdx = Math.max(0, items.length - 1);
+          hiddenState.planningIndex = nearestIdx;
+        }
+
+        renderSelectedPlanningCard();
+      }
+
+      function findNearestWeekendPair(rows) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const withDate = (rows || [])
+          .map(r => ({ r, d: parseDate(r['日期']) }))
+          .filter(x => x.d);
+        if (!withDate.length) return { sat: null, sun: null };
+
+        // Find nearest upcoming row (or closest past row if all passed)
+        let anchor = withDate.find(x => x.d >= today);
+        if (!anchor) {
+          anchor = withDate.reduce((best, cur) =>
+            Math.abs(cur.d - today) < Math.abs(best.d - today) ? cur : best
+          );
+        }
+        const day = anchor.d.getDay();
+        let satDate = null;
+        let sunDate = null;
+        if (day === 6) {
+          satDate = new Date(anchor.d);
+          sunDate = new Date(anchor.d.getFullYear(), anchor.d.getMonth(), anchor.d.getDate() + 1);
+        } else if (day === 0) {
+          sunDate = new Date(anchor.d);
+          satDate = new Date(anchor.d.getFullYear(), anchor.d.getMonth(), anchor.d.getDate() - 1);
+        } else {
+          return { sat: anchor.r, sun: null };
+        }
+        const sameDay = (a, b) =>
+          a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+        const sat = withDate.find(x => sameDay(x.d, satDate))?.r || null;
+        const sun = withDate.find(x => sameDay(x.d, sunDate))?.r || null;
+        return { sat, sun };
+      }
+
+      function padDateLabel(dateStr) {
+        const m = String(dateStr || '').match(/(\d{1,2})月(\d{1,2})日/);
+        if (!m) return dateStr || '';
+        return `${String(m[1]).padStart(2, '0')}月${String(m[2]).padStart(2, '0')}日`;
+      }
+
+      function buildTemplateMessage() {
+        const tpl = (hiddenState.data && hiddenState.data.template) || {
+          yangguangTitle: '揚光（總數=導師助導+團友）',
+          yangguangGroups: ['Ah-Me Go（TK鈴 )：', 'All in（祥安俊）：', 'Sunsaid（碩靖晴）：'],
+          missionTitle: '使命（總數=導師助導+團友）',
+          missionGroups: ['GU（VerHC）：', 'River（航糕）：', '凡星（輝立）：'],
+          divider: '----------------------------------------------------------',
+          announcements: ['宣傳/報告：', '1. ', '2. ', '3. ', '4. '],
+          morningGroups: ['早上小組（組名 時間）', '101（使命）：', '102（揚光）：']
+        };
+
+        const yg = findNearestWeekendPair(ROSTER_DATA.yangguang.rows);
+        const ms = findNearestWeekendPair(ROSTER_DATA.mission.rows);
+
+        const formatSession = (row, timeLabel, groups) => {
+          if (!row) return '';
+          return [
+            `${padDateLabel(row['日期'])} | ${row['家會名稱'] || ''} | ${timeLabel}`,
+            ...groups
+          ].join('\n');
+        };
+
+        const sections = [
+          tpl.yangguangTitle,
+          formatSession(yg.sat, '2:15pm開始', tpl.yangguangGroups),
+          '',
+          formatSession(yg.sun, '2:30pm開始', tpl.yangguangGroups),
+          tpl.divider,
+          tpl.missionTitle,
+          formatSession(ms.sat, '2:15pm開始', tpl.missionGroups),
+          '',
+          formatSession(ms.sun, '2:30pm開始', tpl.missionGroups),
+          tpl.divider,
+          ...tpl.announcements,
+          '',
+          ...tpl.morningGroups
+        ];
+        return sections.filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
+      }
+
+      function renderTemplateView() {
+        const msg = buildTemplateMessage();
+        elTemplateText.textContent = msg;
+        const yg = findNearestWeekendPair(ROSTER_DATA.yangguang.rows);
+        const label = [yg.sat?.['日期'], yg.sun?.['日期']].filter(Boolean).join(' / ');
+        elTemplateMeta.textContent = `${label ? `最近日期：${label} · ` : ''}長按文字區或點按鈕複製`;
+      }
+
+      function openHiddenTarget(target) {
+        elInfoModal.classList.add('hidden');
+        if (hiddenState.data) {
+          if (target === 'planning') {
+            elPlanningView.classList.remove('hidden');
+            renderPlanningView();
+          } else {
+            elTemplateView.classList.remove('hidden');
+            renderTemplateView();
+          }
+          return;
+        }
+        hiddenState.pendingTarget = target;
+        elUnlockTitle.innerHTML = target === 'planning'
+          ? '<span>🔒</span> 團契及週策輪值'
+          : '<span>🔒</span> 最近聚會訊息範本';
+        elUnlockError.classList.add('hidden');
+        elUnlockError.textContent = '';
+        elUnlockInput.value = '';
+        elUnlockModal.classList.remove('hidden');
+        setTimeout(() => elUnlockInput.focus(), 60);
+      }
+
+      elCloseUnlockBtn.addEventListener('click', () => elUnlockModal.classList.add('hidden'));
+      elUnlockModal.addEventListener('click', (e) => {
+        if (e.target === elUnlockModal) elUnlockModal.classList.add('hidden');
+      });
+
+      elUnlockForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = elUnlockInput.value;
+        if (!pass) {
+          elUnlockError.textContent = '請輸入密碼。';
+          elUnlockError.classList.remove('hidden');
+          return;
+        }
+        elUnlockError.classList.add('hidden');
+        try {
+          hiddenState.data = await decryptHiddenData(pass);
+          elUnlockModal.classList.add('hidden');
+          const target = hiddenState.pendingTarget || 'planning';
+          hiddenState.pendingTarget = null;
+          openHiddenTarget(target);
+        } catch (err) {
+          elUnlockError.textContent = err.message || '解鎖失敗。';
+          elUnlockError.classList.remove('hidden');
+        }
+      });
+
+      elPlanningWeekSelect.addEventListener('change', () => {
+        hiddenState.planningIndex = Number(elPlanningWeekSelect.value);
+        renderSelectedPlanningCard();
+      });
+      elPlanningNameSelect.addEventListener('change', () => {
+        hiddenState.planningSelectedName = elPlanningNameSelect.value;
+        hiddenState.planningIndex = 0;
+        renderSelectedPlanningCard();
+      });
+      elPlanningClearNameBtn.addEventListener('click', () => {
+        hiddenState.planningSelectedName = '';
+        hiddenState.planningIndex = 0;
+        renderSelectedPlanningCard();
+      });
+      elPlanningPrevBtn.addEventListener('click', () => {
+        if (hiddenState.planningIndex > 0) {
+          hiddenState.planningIndex -= 1;
+          renderSelectedPlanningCard();
+        }
+      });
+      elPlanningNextBtn.addEventListener('click', () => {
+        const len = getFilteredPlanningRows().length;
+        if (hiddenState.planningIndex < len - 1) {
+          hiddenState.planningIndex += 1;
+          renderSelectedPlanningCard();
+        }
+      });
+      elCopyPlanningBtn.addEventListener('click', () => {
+        const items = getFilteredPlanningRows();
+        const row = items[hiddenState.planningIndex];
+        if (!row) return;
+        copyTextToClipboard(formatPlanningCopyMessage(row)).then(() => {
+          const orig = elCopyPlanningBtn.textContent;
+          elCopyPlanningBtn.textContent = '✅ 已複製';
+          setTimeout(() => { elCopyPlanningBtn.textContent = orig; }, 1600);
+          showCopyToast('✅ 已複製本週輪值訊息');
+        });
+      });
+      elRefreshPlanningBtn.addEventListener('click', () => renderPlanningView(true));
+      elClosePlanningBtn.addEventListener('click', () => elPlanningView.classList.add('hidden'));
+      elCloseTemplateBtn.addEventListener('click', () => elTemplateView.classList.add('hidden'));
+
+      elCopyTemplateBtn.addEventListener('click', () => {
+        copyTextToClipboard(elTemplateText.textContent).then(() => {
+          showCopyToast('✅ 已複製聚會訊息範本');
+        });
+      });
+      attachLongPressCopy(
+        elTemplateText,
+        () => elTemplateText.textContent,
+        '✅ 已複製聚會訊息範本'
+      );
+
+      // 秘密入口一：連點左上標題 5 下
+      createMultiTapTrigger(elBrandTitle, 5, () => openHiddenTarget('planning'));
+      // 秘密入口二：開啟右下 i 彈跳視窗後，連點「更新日期」5 下
+      createMultiTapTrigger(elModalUpdated, 5, () => openHiddenTarget('template'));
+
       window.addEventListener('load', async () => {
         const ok = await loadRosterData();
         if (ok) {
-          state.currentIndex = findNearestWeekendIndex(getFilteredRows());
+          selectNearestPeriodAndIndex();
           render();
         }
         setupServiceWorker();
+        if (location.hash === '#planning') openHiddenTarget('planning');
+        else if (location.hash === '#template') openHiddenTarget('template');
       });
     })();
   </script>

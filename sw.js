@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roster-pwa-v6';
+const CACHE_NAME = 'roster-pwa-v16';
 const ASSETS = [
   './',
   './index.html',
