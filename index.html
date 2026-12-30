@@ -45,7 +45,16 @@
       height: 100dvh;
       overflow: hidden;
       touch-action: pan-x pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
     }
 
     /* 兩套截然不同的主題背景：揚光（溫暖陽光糖果）與 使命（清新薄荷海洋） */
