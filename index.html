@@ -299,7 +299,11 @@
           class="shrink-0 w-8 h-8 rounded-[10px] bg-black/5 flex items-center justify-center text-[16px] active:scale-90 transition">
           🎨
         </button>
-        <div class="flex items-center gap-1 bg-black/5 p-0.5 rounded-[13px] min-w-0" role="tablist" aria-label="切換視圖">
+        <button id="bibleBtn" type="button" aria-label="讀經計劃" title="讀經計劃"
+          class="shrink-0 w-8 h-8 rounded-[10px] bg-black/5 flex items-center justify-center text-[16px] active:scale-90 transition">
+          📖
+        </button>
+        <div id="groupTabs" class="flex items-center gap-1 bg-black/5 p-0.5 rounded-[13px] min-w-0" role="tablist" aria-label="切換視圖">
           <button type="button" data-group="yangguang" data-day="all" role="tab" aria-selected="true"
             class="tab-btn fluid-pill rounded-[10px] font-black tracking-tight transition-all duration-200">
             ☀️ 揚光
@@ -313,7 +317,7 @@
     </div>
 
     <!-- 第二列：11-12 / 1-2 月份切換 + 週六家會/週日團契 + 個人高亮篩選 -->
-    <div class="flex items-center gap-1.5 flex-wrap">
+    <div id="rosterFilterRow" class="flex items-center gap-1.5 flex-wrap">
       <div class="glass-bar shrink-0 rounded-[13px] p-0.5 border border-white/90 shadow-sm flex items-center gap-0.5 bg-black/5" role="tablist" aria-label="切換月份">
         <button type="button" data-period="1112" class="period-btn text-[12px] font-black px-2 h-8 rounded-[10px] transition-all duration-200 whitespace-nowrap">
           11-12
@@ -387,6 +391,31 @@
       </div>
       <div id="monthViewList" class="flex-1 min-h-0 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-1.5 pb-3 no-scrollbar content-start"></div>
     </div>
+    <!-- 讀經計劃獨立頁面排版 -->
+    <div id="bibleView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-1 flex-wrap">
+        <h2 id="bibleViewTitle" class="text-[16px] sm:text-[18px] font-black flex items-center gap-1.5 truncate">
+          <span>📖</span> 讀經計劃
+        </h2>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="bg-black/5 p-0.5 rounded-full flex items-center gap-0.5">
+            <button id="bibleFilterRecentBtn" type="button"
+              class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
+              近期
+            </button>
+            <button id="bibleFilterAllBtn" type="button"
+              class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
+              全部
+            </button>
+          </div>
+          <button id="backFromBibleBtn" type="button"
+            class="shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition">
+            ← 返回卡片
+          </button>
+        </div>
+      </div>
+      <div id="bibleViewBody" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2.5 p-1.5 pb-3 no-scrollbar"></div>
+    </div>
   </main>
 
   <!-- Service Worker 新版更新提示 -->
@@ -398,7 +427,7 @@
   </div>
 
   <!-- 底部浮動導航與提醒按鈕 -->
-  <footer class="app-footer shrink-0 z-20 pt-1.5 max-w-[600px] md:max-w-[760px] lg:max-w-[920px] w-full mx-auto">
+  <footer id="appFooter" class="app-footer shrink-0 z-20 pt-1.5 max-w-[600px] md:max-w-[760px] lg:max-w-[920px] w-full mx-auto">
     <div class="glass-bar rounded-[22px] px-3 py-2 border border-white/90 shadow-sm flex items-center justify-between gap-2">
       <button id="prevBtn" type="button" aria-label="上一日"
         class="w-10 h-10 rounded-full text-white text-2xl font-black flex items-center justify-center shadow-md active:scale-90 transition disabled:opacity-30 disabled:cursor-not-allowed">
@@ -445,6 +474,38 @@
         class="w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition">
         明白！
       </button>
+    </div>
+  </div>
+
+  <!-- 每週金句彈跳視窗 -->
+  <div id="bibleModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
+    <div class="modal-card bg-white rounded-[26px] max-w-[360px] w-full p-5 shadow-2xl border-2 border-white flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="bibleModalTitle" class="text-[18px] font-black flex items-center gap-2">
+          <span>📖</span> 本週金句
+        </h2>
+        <button id="closeBibleModalBtn" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+          ✕
+        </button>
+      </div>
+      <div id="bibleModalMeta" class="text-[12px] font-bold text-slate-500"></div>
+      <div id="bibleModalReading" class="hidden text-[13px] font-black text-slate-700 bg-black/5 rounded-[12px] px-3 py-2"></div>
+      <div id="bibleModalVerse" class="modal-notice text-[15px] leading-relaxed text-slate-800 bg-amber-50 border border-amber-200 rounded-[16px] p-4 font-bold whitespace-pre-line text-center"></div>
+      <label class="flex items-center gap-2 text-[13px] font-bold text-slate-600 select-none cursor-pointer px-1">
+        <input id="bibleDismissCheckbox" type="checkbox" class="w-4 h-4 rounded accent-amber-500" />
+        <span>本週不再彈出</span>
+      </label>
+      <div class="flex items-center gap-2">
+        <button id="bibleModalOpenPlanBtn" type="button"
+          class="flex-1 py-2.5 rounded-[16px] bg-slate-100 text-slate-700 font-black text-[14px] active:scale-95 transition">
+          查看讀經計劃
+        </button>
+        <button id="bibleModalOkBtn" type="button"
+          class="flex-1 py-2.5 rounded-[16px] text-white font-black text-[14px] shadow-md active:scale-95 transition">
+          明白！
+        </button>
+      </div>
     </div>
   </div>
 
@@ -607,7 +668,8 @@
           yangguang_1112: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=652402174',
           yangguang_0102: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=861690176',
           mission_1112: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=705615553',
-          mission_0102: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=2070368718'
+          mission_0102: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=2070368718',
+          biblePlan: 'https://docs.google.com/spreadsheets/d/1WDVZuWFXxgctWJhNBXCoXgVZEZF-qNti-2wxS_DSNWQ/export?format=csv&gid=347851279'
         }
       };
 
@@ -858,6 +920,24 @@
       const elSwReloadBtn = document.getElementById('swReloadBtn');
       const elMonthView = document.getElementById('monthView');
       const elMonthViewTitle = document.getElementById('monthViewTitle');
+      const elBibleBtn = document.getElementById('bibleBtn');
+      const elGroupTabs = document.getElementById('groupTabs');
+      const elRosterFilterRow = document.getElementById('rosterFilterRow');
+      const elAppFooter = document.getElementById('appFooter');
+      const elBibleView = document.getElementById('bibleView');
+      const elBibleViewBody = document.getElementById('bibleViewBody');
+      const elBibleFilterRecentBtn = document.getElementById('bibleFilterRecentBtn');
+      const elBibleFilterAllBtn = document.getElementById('bibleFilterAllBtn');
+      const elBackFromBibleBtn = document.getElementById('backFromBibleBtn');
+      const elBibleModal = document.getElementById('bibleModal');
+      const elBibleModalTitle = document.getElementById('bibleModalTitle');
+      const elCloseBibleModalBtn = document.getElementById('closeBibleModalBtn');
+      const elBibleModalMeta = document.getElementById('bibleModalMeta');
+      const elBibleModalReading = document.getElementById('bibleModalReading');
+      const elBibleModalVerse = document.getElementById('bibleModalVerse');
+      const elBibleDismissCheckbox = document.getElementById('bibleDismissCheckbox');
+      const elBibleModalOpenPlanBtn = document.getElementById('bibleModalOpenPlanBtn');
+      const elBibleModalOkBtn = document.getElementById('bibleModalOkBtn');
       const elMonthViewList = document.getElementById('monthViewList');
       const elBackFromMonthBtn = document.getElementById('backFromMonthBtn');
 
@@ -1112,6 +1192,11 @@
         elMyRosterOk.className = `shrink-0 w-full py-2.5 rounded-[16px] text-white font-black text-[15px] shadow-md active:scale-95 transition ${theme.modalBtn}`;
         elBackToCardsBtn.className = `shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition ${theme.modalBtn}`;
         elBackFromMonthBtn.className = `shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition ${theme.modalBtn}`;
+        elBackFromBibleBtn.className = `shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition ${theme.modalBtn}`;
+        elBibleModalOkBtn.className = `flex-1 py-2.5 rounded-[16px] text-white font-black text-[14px] shadow-md active:scale-95 transition ${theme.modalBtn}`;
+        const recentActive = biblePlanState.filter === 'recent';
+        elBibleFilterRecentBtn.className = `text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap ${recentActive ? theme.activeTab : theme.inactiveTab}`;
+        elBibleFilterAllBtn.className = `text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap ${!recentActive ? theme.activeTab : theme.inactiveTab}`;
       }
 
       function getRolesForName(row, target) {
@@ -1136,20 +1221,38 @@
 
       function renderSubViews() {
         const activeName = state.selectedName;
+        const isBible = state.viewMode === 'bible';
+        if (elGroupTabs) elGroupTabs.classList.toggle('hidden', isBible);
+        if (elRosterFilterRow) elRosterFilterRow.classList.toggle('hidden', isBible);
+        if (elAppFooter) elAppFooter.classList.toggle('hidden', isBible);
+        if (elJumpBar) {
+          if (isBible) elJumpBar.classList.add('hidden');
+          else if (activeName) elJumpBar.classList.remove('hidden');
+        }
+
         if (state.viewMode === 'myList' && activeName) {
           elTrack.classList.add('hidden');
           elMonthView.classList.add('hidden');
+          elBibleView.classList.add('hidden');
           elMyRosterView.classList.remove('hidden');
           renderMyRosterView();
         } else if (state.viewMode === 'month') {
           elTrack.classList.add('hidden');
           elMyRosterView.classList.add('hidden');
+          elBibleView.classList.add('hidden');
           elMonthView.classList.remove('hidden');
           renderMonthView();
+        } else if (state.viewMode === 'bible') {
+          elTrack.classList.add('hidden');
+          elMyRosterView.classList.add('hidden');
+          elMonthView.classList.add('hidden');
+          elBibleView.classList.remove('hidden');
+          renderBibleView();
         } else {
           state.viewMode = 'cards';
           elMyRosterView.classList.add('hidden');
           elMonthView.classList.add('hidden');
+          elBibleView.classList.add('hidden');
           elTrack.classList.remove('hidden');
         }
       }
@@ -2829,6 +2932,281 @@
       // 秘密入口二：開啟右下 i 彈跳視窗後，連點「更新日期」5 下
       createMultiTapTrigger(elModalUpdated, 5, () => openHiddenTarget('template'));
 
+      const BIBLE_PLAN_CACHE_KEY = 'roster_bible_plan_cache_v1';
+      const BIBLE_DISMISS_KEY = 'roster_bible_dismissed_week_v1';
+      const biblePlanState = {
+        rows: [],
+        loaded: false,
+        error: '',
+        filter: 'recent',
+        activeDismissKey: ''
+      };
+
+      function parseLocalDate(str) {
+        const m = String(str || '').trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      }
+
+      function getTodayStart() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function parseBiblePlanCsv(csvText) {
+        const cleaned = String(csvText || '').replace(/^\uFEFF/, '');
+        const rows = parseCsvText(cleaned);
+        const result = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const week = String(r[0] || '').trim();
+          const startRaw = String(r[1] || '').trim();
+          const endRaw = String(r[2] || '').trim();
+          const reading = String(r[3] || '').trim();
+          const verse = String(r[4] || '').trim();
+          if (!week && !startRaw && !reading && !verse) continue;
+          const startDate = parseLocalDate(startRaw);
+          const endDate = parseLocalDate(endRaw);
+          result.push({ week, startRaw, endRaw, startDate, endDate, reading, verse });
+        }
+        return result;
+      }
+
+      async function loadBiblePlanData() {
+        try {
+          const cached = localStorage.getItem(BIBLE_PLAN_CACHE_KEY);
+          if (cached) {
+            const parsed = parseBiblePlanCsv(cached);
+            if (parsed.length) {
+              biblePlanState.rows = parsed;
+              biblePlanState.loaded = true;
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const url = CONFIG.csvUrls.biblePlan;
+          const res = await fetch(`${url}&_=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const text = await res.text();
+          if (/^\s*<!DOCTYPE html/i.test(text)) {
+            throw new Error('無法讀取公開 CSV');
+          }
+          const parsed = parseBiblePlanCsv(text);
+          if (parsed.length) {
+            biblePlanState.rows = parsed;
+            biblePlanState.loaded = true;
+            biblePlanState.error = '';
+            try { localStorage.setItem(BIBLE_PLAN_CACHE_KEY, text); } catch (_) {}
+          }
+        } catch (err) {
+          console.error('Bible plan sync failed:', err);
+          if (!biblePlanState.rows.length) {
+            biblePlanState.error = '暫時無法載入讀經計劃，請檢查網路連線。';
+          }
+        }
+      }
+
+      function getBiblePlanContext() {
+        const rows = biblePlanState.rows;
+        if (!rows.length) return { status: 'empty', currentIndex: -1, row: null, dismissKey: '' };
+        const today = getTodayStart();
+        const firstStart = rows[0].startDate;
+        if (firstStart && today < firstStart) {
+          return {
+            status: 'upcoming',
+            currentIndex: 0,
+            row: rows[0],
+            dismissKey: `upcoming-${rows[0].startRaw}`
+          };
+        }
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          if (r.startDate && r.endDate && today >= r.startDate && today <= r.endDate) {
+            return {
+              status: 'active',
+              currentIndex: i,
+              row: r,
+              dismissKey: `week-${r.week}-${r.startRaw}`
+            };
+          }
+        }
+        const last = rows[rows.length - 1];
+        if (last.endDate && today > last.endDate) {
+          return {
+            status: 'finished',
+            currentIndex: rows.length - 1,
+            row: last,
+            dismissKey: `finished-${last.endRaw}`
+          };
+        }
+        return {
+          status: 'active',
+          currentIndex: 0,
+          row: rows[0],
+          dismissKey: `week-${rows[0].week}-${rows[0].startRaw}`
+        };
+      }
+
+      function renderBibleView() {
+        const theme = getActiveTheme();
+        const recentActive = biblePlanState.filter === 'recent';
+        elBibleFilterRecentBtn.className = `text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap ${recentActive ? theme.activeTab : theme.inactiveTab}`;
+        elBibleFilterAllBtn.className = `text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap ${!recentActive ? theme.activeTab : theme.inactiveTab}`;
+
+        if (!biblePlanState.rows.length) {
+          elBibleViewBody.innerHTML = `
+            <div class="bg-white/90 rounded-[22px] border border-white shadow-sm p-6 text-center flex flex-col gap-2">
+              <div class="text-3xl">📖</div>
+              <div class="text-[15px] font-black text-slate-700">${biblePlanState.error || '讀經計劃載入中…'}</div>
+            </div>`;
+          return;
+        }
+
+        const ctx = getBiblePlanContext();
+        const rows = biblePlanState.rows;
+        const heroHtml = ctx.status === 'upcoming'
+          ? `
+            <div class="bg-white/95 rounded-[22px] border-2 border-amber-200 shadow-sm p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">即將開始</span>
+                <span class="text-[12px] font-bold text-slate-500">${escapeHtml(ctx.row.startRaw)} 開始</span>
+              </div>
+              <div class="text-[18px] font-black text-slate-800 text-center py-2">敬請期待每週金句！</div>
+              <div class="text-[13px] font-bold text-slate-600 bg-black/5 rounded-[12px] px-3 py-2 text-center">
+                第 ${escapeHtml(ctx.row.week)} 週預告：${escapeHtml(ctx.row.reading)}
+              </div>
+            </div>`
+          : `
+            <div class="bg-white/95 rounded-[22px] border-2 border-amber-200 shadow-sm p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                  ${ctx.status === 'finished' ? '回顧最後一週' : `本週 · 第 ${escapeHtml(ctx.row.week)} 週`}
+                </span>
+                <span class="text-[12px] font-bold text-slate-500">${escapeHtml(ctx.row.startRaw)} – ${escapeHtml(ctx.row.endRaw)}</span>
+              </div>
+              <div class="text-[14px] font-black text-slate-700">📚 讀經：${escapeHtml(ctx.row.reading)}</div>
+              <div class="modal-notice text-[15px] leading-[1.85] text-slate-800 bg-amber-50 border border-amber-200 rounded-[16px] p-4 font-bold whitespace-pre-line break-words">
+                ${escapeHtml(ctx.row.verse || '（尚未填寫金句）')}
+              </div>
+            </div>`;
+
+        let listRows = [];
+        if (recentActive) {
+          const startIdx = Math.max(0, ctx.currentIndex - 1);
+          const endIdx = Math.min(rows.length, startIdx + 8);
+          listRows = rows.slice(startIdx, endIdx).map((r, offset) => ({ r, idx: startIdx + offset }));
+        } else {
+          listRows = rows.map((r, idx) => ({ r, idx }));
+        }
+
+        const today = getTodayStart();
+        const cardsHtml = listRows.map(({ r, idx }) => {
+          const isCurrent = ctx.status === 'active' && idx === ctx.currentIndex;
+          const isUpcomingFirst = ctx.status === 'upcoming' && idx === 0;
+          const isPast = r.endDate && today > r.endDate;
+          const badge = isCurrent
+            ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">本週</span>'
+            : (isUpcomingFirst
+              ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">即將開始</span>'
+              : (isPast
+                ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">已過</span>'
+                : ''));
+          return `
+            <div class="bg-white/90 rounded-[20px] border ${isCurrent ? 'border-amber-300 ring-2 ring-amber-200/70' : 'border-white'} shadow-sm p-4 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-[14px] font-black text-slate-800">第 ${escapeHtml(r.week)} 週</span>
+                  ${badge}
+                </div>
+                <span class="text-[12px] font-bold text-slate-400 whitespace-nowrap">${escapeHtml(r.startRaw)} – ${escapeHtml(r.endRaw)}</span>
+              </div>
+              <div class="text-[14px] font-black text-slate-700">📖 ${escapeHtml(r.reading)}</div>
+              ${r.verse ? `<div class="text-[14px] font-medium text-slate-700 leading-[1.8] whitespace-pre-line break-words bg-black/5 rounded-[14px] px-4 py-3">${escapeHtml(r.verse)}</div>` : ''}
+            </div>`;
+        }).join('');
+
+        elBibleViewBody.innerHTML = `
+          ${heroHtml}
+          <div class="flex flex-col gap-3">
+            ${cardsHtml}
+          </div>`;
+      }
+
+      function openBibleModal(force = false) {
+        const ctx = getBiblePlanContext();
+        if (ctx.status === 'empty' || ctx.status === 'finished') return;
+        if (!force) {
+          let dismissed = '';
+          try { dismissed = localStorage.getItem(BIBLE_DISMISS_KEY) || ''; } catch (_) {}
+          if (dismissed && dismissed === ctx.dismissKey) return;
+        }
+        biblePlanState.activeDismissKey = ctx.dismissKey;
+        let dismissedNow = '';
+        try { dismissedNow = localStorage.getItem(BIBLE_DISMISS_KEY) || ''; } catch (_) {}
+        elBibleDismissCheckbox.checked = dismissedNow === ctx.dismissKey;
+
+        if (ctx.status === 'upcoming') {
+          elBibleModalTitle.innerHTML = '<span>📖</span> 讀經計劃';
+          elBibleModalMeta.textContent = `${ctx.row.startRaw} 正式開始`;
+          elBibleModalReading.textContent = `第 ${ctx.row.week} 週預告：${ctx.row.reading}`;
+          elBibleModalReading.classList.remove('hidden');
+          elBibleModalVerse.textContent = '敬請期待每週金句！';
+        } else {
+          elBibleModalTitle.innerHTML = '<span>📖</span> 本週金句';
+          elBibleModalMeta.textContent = `第 ${ctx.row.week} 週 · ${ctx.row.startRaw} – ${ctx.row.endRaw}`;
+          if (ctx.row.reading) {
+            elBibleModalReading.textContent = `本週讀經：${ctx.row.reading}`;
+            elBibleModalReading.classList.remove('hidden');
+          } else {
+            elBibleModalReading.classList.add('hidden');
+          }
+          elBibleModalVerse.textContent = ctx.row.verse || '敬請期待每週金句！';
+        }
+        elBibleModal.classList.remove('hidden');
+      }
+
+      function closeBibleModal() {
+        const key = biblePlanState.activeDismissKey;
+        if (key) {
+          try {
+            if (elBibleDismissCheckbox.checked) {
+              localStorage.setItem(BIBLE_DISMISS_KEY, key);
+            } else if (localStorage.getItem(BIBLE_DISMISS_KEY) === key) {
+              localStorage.removeItem(BIBLE_DISMISS_KEY);
+            }
+          } catch (_) {}
+        }
+        elBibleModal.classList.add('hidden');
+      }
+
+      elBibleBtn.addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'bible' ? 'cards' : 'bible';
+        renderSubViews();
+      });
+      elBackFromBibleBtn.addEventListener('click', () => {
+        state.viewMode = 'cards';
+        renderSubViews();
+      });
+      elBibleFilterRecentBtn.addEventListener('click', () => {
+        biblePlanState.filter = 'recent';
+        renderBibleView();
+      });
+      elBibleFilterAllBtn.addEventListener('click', () => {
+        biblePlanState.filter = 'all';
+        renderBibleView();
+      });
+      elCloseBibleModalBtn.addEventListener('click', closeBibleModal);
+      elBibleModalOkBtn.addEventListener('click', closeBibleModal);
+      elBibleModal.addEventListener('click', (e) => {
+        if (e.target === elBibleModal) closeBibleModal();
+      });
+      elBibleModalOpenPlanBtn.addEventListener('click', () => {
+        closeBibleModal();
+        state.viewMode = 'bible';
+        renderSubViews();
+      });
+
       window.addEventListener('load', async () => {
         const ok = await loadRosterData();
         if (ok) {
@@ -2836,6 +3214,10 @@
           render();
         }
         setupServiceWorker();
+        loadBiblePlanData().then(() => {
+          if (state.viewMode === 'bible') renderBibleView();
+          openBibleModal(false);
+        });
         if (location.hash === '#planning') openHiddenTarget('planning');
         else if (location.hash === '#template') openHiddenTarget('template');
       });
