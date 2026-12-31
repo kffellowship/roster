@@ -18,7 +18,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <title>團契事奉表 Lollipop Bento 雙主題預覽</title>
+  <title>少年團事奉表</title>
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Google Font: Noto Sans TC & Fredoka -->
@@ -108,10 +108,48 @@
 
     body.theme-mocha #nameSelect,
     body.theme-mocha #clearFilterBtn,
-    body.theme-mocha #infoBtn {
+    body.theme-mocha #infoBtn,
+    body.theme-mocha #bibleBtn,
+    body.theme-mocha #themeBtn {
       background: rgba(49, 50, 68, 0.92);
       border-color: rgba(147, 153, 178, 0.3);
       color: #cdd6f4;
+    }
+
+    body.theme-mocha #bibleFilterWrap {
+      background: rgba(49, 50, 68, 0.85);
+    }
+
+    body.theme-mocha #closeBibleModalBtn,
+    body.theme-mocha #bibleModalOpenPlanBtn {
+      background: rgba(49, 50, 68, 0.92);
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha #bibleModalMeta,
+    body.theme-mocha #bibleDismissLabel {
+      color: #bac2de;
+    }
+
+    body.theme-mocha .bible-sub-box {
+      background: rgba(49, 50, 68, 0.72);
+      border-color: rgba(147, 153, 178, 0.22);
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha .bible-verse-box {
+      background: rgba(24, 24, 37, 0.55);
+      border-color: rgba(137, 180, 250, 0.2);
+      color: #cdd6f4;
+    }
+
+    body.theme-mocha .bible-week-meta {
+      color: #a6adc8;
+    }
+
+    body.theme-mocha .bible-past-badge {
+      background: rgba(69, 71, 90, 0.8);
+      color: #bac2de;
     }
 
     body.theme-mocha #pageCount {
@@ -393,26 +431,21 @@
     </div>
     <!-- 讀經計劃獨立頁面排版 -->
     <div id="bibleView" class="hidden absolute inset-0 z-10 px-2.5 sm:px-3 pt-1 pb-2 flex flex-col gap-2 overflow-hidden">
-      <div class="shrink-0 flex items-center justify-between gap-2 px-1 flex-wrap">
-        <h2 id="bibleViewTitle" class="text-[16px] sm:text-[18px] font-black flex items-center gap-1.5 truncate">
-          <span>📖</span> 讀經計劃
-        </h2>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="bg-black/5 p-0.5 rounded-full flex items-center gap-0.5">
-            <button id="bibleFilterRecentBtn" type="button"
-              class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
-              近期
-            </button>
-            <button id="bibleFilterAllBtn" type="button"
-              class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
-              全部
-            </button>
-          </div>
-          <button id="backFromBibleBtn" type="button"
-            class="shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition">
-            ← 返回卡片
+      <div class="shrink-0 flex items-center justify-between gap-2 px-1">
+        <div id="bibleFilterWrap" class="bg-black/5 p-0.5 rounded-full flex items-center gap-0.5">
+          <button id="bibleFilterRecentBtn" type="button"
+            class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
+            近期
+          </button>
+          <button id="bibleFilterAllBtn" type="button"
+            class="text-[12px] font-black px-2.5 py-1 rounded-full transition whitespace-nowrap">
+            全部
           </button>
         </div>
+        <button id="backFromBibleBtn" type="button"
+          class="shrink-0 text-[12px] font-black px-3 py-1.5 rounded-full text-white shadow-sm active:scale-95 transition">
+          ← 返回事奉表
+        </button>
       </div>
       <div id="bibleViewBody" class="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2.5 p-1.5 pb-3 no-scrollbar"></div>
     </div>
@@ -490,9 +523,9 @@
         </button>
       </div>
       <div id="bibleModalMeta" class="text-[12px] font-bold text-slate-500"></div>
-      <div id="bibleModalReading" class="hidden text-[13px] font-black text-slate-700 bg-black/5 rounded-[12px] px-3 py-2"></div>
-      <div id="bibleModalVerse" class="modal-notice text-[15px] leading-relaxed text-slate-800 bg-amber-50 border border-amber-200 rounded-[16px] p-4 font-bold whitespace-pre-line text-center"></div>
-      <label class="flex items-center gap-2 text-[13px] font-bold text-slate-600 select-none cursor-pointer px-1">
+      <div id="bibleModalReading" class="hidden bible-sub-box text-[13px] font-black text-slate-700 bg-black/5 border border-black/5 rounded-[12px] px-3 py-2"></div>
+      <div id="bibleModalVerse" class="modal-notice text-[15px] leading-[1.8] text-slate-800 bg-amber-50 border border-amber-200 rounded-[16px] p-4 font-bold whitespace-pre-line break-words text-center"></div>
+      <label id="bibleDismissLabel" class="flex items-center gap-2 text-[13px] font-bold text-slate-600 select-none cursor-pointer px-1">
         <input id="bibleDismissCheckbox" type="checkbox" class="w-4 h-4 rounded accent-amber-500" />
         <span>本週不再彈出</span>
       </label>
@@ -1160,11 +1193,13 @@
       function applyThemeUI() {
         const theme = getActiveTheme();
         document.body.className = `${theme.bodyClass} flex flex-col`;
-        const groupBrand = state.group === 'all'
-          ? { icon: '🌟', title: '少年團' }
-          : (state.group === 'mission'
-            ? { icon: '🌊', title: '使命事奉表' }
-            : { icon: '☀️', title: '揚光事奉表' });
+        const groupBrand = state.viewMode === 'bible'
+          ? { icon: '📖', title: '讀經計劃' }
+          : (state.group === 'all'
+            ? { icon: '🌟', title: '少年團' }
+            : (state.group === 'mission'
+              ? { icon: '🌊', title: '使命事奉表' }
+              : { icon: '☀️', title: '揚光事奉表' }));
         elBrandIcon.textContent = groupBrand.icon;
         elBrandTitle.textContent = groupBrand.title;
 
@@ -1229,6 +1264,7 @@
           if (isBible) elJumpBar.classList.add('hidden');
           else if (activeName) elJumpBar.classList.remove('hidden');
         }
+        applyThemeUI();
 
         if (state.viewMode === 'myList' && activeName) {
           elTrack.classList.add('hidden');
@@ -3056,37 +3092,38 @@
 
         if (!biblePlanState.rows.length) {
           elBibleViewBody.innerHTML = `
-            <div class="bg-white/90 rounded-[22px] border border-white shadow-sm p-6 text-center flex flex-col gap-2">
+            <div class="bible-sub-box bg-white/85 rounded-[22px] border border-white shadow-sm p-6 text-center flex flex-col gap-2">
               <div class="text-3xl">📖</div>
-              <div class="text-[15px] font-black text-slate-700">${biblePlanState.error || '讀經計劃載入中…'}</div>
+              <div class="text-[15px] font-black">${biblePlanState.error || '讀經計劃載入中…'}</div>
             </div>`;
           return;
         }
 
         const ctx = getBiblePlanContext();
         const rows = biblePlanState.rows;
+        const heroGrad = (theme.heroGradients && theme.heroGradients[0]) || 'from-rose-500 via-pink-500 to-orange-400';
         const heroHtml = ctx.status === 'upcoming'
           ? `
-            <div class="bg-white/95 rounded-[22px] border-2 border-amber-200 shadow-sm p-4 flex flex-col gap-2">
+            <div class="bg-gradient-to-br ${heroGrad} text-white rounded-[22px] border border-white/40 candy-shadow p-4 flex flex-col gap-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">即將開始</span>
-                <span class="text-[12px] font-bold text-slate-500">${escapeHtml(ctx.row.startRaw)} 開始</span>
+                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-xs">即將開始</span>
+                <span class="text-[12px] font-bold text-white/90">${escapeHtml(ctx.row.startRaw)} 開始</span>
               </div>
-              <div class="text-[18px] font-black text-slate-800 text-center py-2">敬請期待每週金句！</div>
-              <div class="text-[13px] font-bold text-slate-600 bg-black/5 rounded-[12px] px-3 py-2 text-center">
+              <div class="text-[19px] font-black text-center py-2">敬請期待每週金句！</div>
+              <div class="text-[13px] font-bold bg-white/20 border border-white/25 rounded-[14px] px-3.5 py-2.5 text-center">
                 第 ${escapeHtml(ctx.row.week)} 週預告：${escapeHtml(ctx.row.reading)}
               </div>
             </div>`
           : `
-            <div class="bg-white/95 rounded-[22px] border-2 border-amber-200 shadow-sm p-4 flex flex-col gap-2">
+            <div class="bg-gradient-to-br ${heroGrad} text-white rounded-[22px] border border-white/40 candy-shadow p-4 flex flex-col gap-2.5">
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-xs">
                   ${ctx.status === 'finished' ? '回顧最後一週' : `本週 · 第 ${escapeHtml(ctx.row.week)} 週`}
                 </span>
-                <span class="text-[12px] font-bold text-slate-500">${escapeHtml(ctx.row.startRaw)} – ${escapeHtml(ctx.row.endRaw)}</span>
+                <span class="text-[12px] font-bold text-white/90">${escapeHtml(ctx.row.startRaw)} – ${escapeHtml(ctx.row.endRaw)}</span>
               </div>
-              <div class="text-[14px] font-black text-slate-700">📚 讀經：${escapeHtml(ctx.row.reading)}</div>
-              <div class="modal-notice text-[15px] leading-[1.85] text-slate-800 bg-amber-50 border border-amber-200 rounded-[16px] p-4 font-bold whitespace-pre-line break-words">
+              <div class="text-[14px] font-black">📚 讀經：${escapeHtml(ctx.row.reading)}</div>
+              <div class="text-[15px] leading-[1.85] bg-white/20 border border-white/30 rounded-[16px] p-4 font-bold whitespace-pre-line break-words">
                 ${escapeHtml(ctx.row.verse || '（尚未填寫金句）')}
               </div>
             </div>`;
@@ -3101,28 +3138,30 @@
         }
 
         const today = getTodayStart();
+        const palettes = theme.tilePalettes || ['bg-white/90 border-white text-slate-800'];
         const cardsHtml = listRows.map(({ r, idx }) => {
           const isCurrent = ctx.status === 'active' && idx === ctx.currentIndex;
           const isUpcomingFirst = ctx.status === 'upcoming' && idx === 0;
           const isPast = r.endDate && today > r.endDate;
+          const palette = palettes[idx % palettes.length];
           const badge = isCurrent
-            ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">本週</span>'
+            ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-full ${theme.activeTab}">本週</span>`
             : (isUpcomingFirst
-              ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">即將開始</span>'
+              ? `<span class="text-[11px] font-black px-2 py-0.5 rounded-full ${theme.activeTab}">即將開始</span>`
               : (isPast
-                ? '<span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">已過</span>'
+                ? '<span class="bible-past-badge text-[11px] font-black px-2 py-0.5 rounded-full bg-black/10 opacity-75">已過</span>'
                 : ''));
           return `
-            <div class="bg-white/90 rounded-[20px] border ${isCurrent ? 'border-amber-300 ring-2 ring-amber-200/70' : 'border-white'} shadow-sm p-4 flex flex-col gap-2.5">
+            <div class="${palette} rounded-[20px] border-2 ${isCurrent ? 'ring-2 ring-amber-400' : ''} tile-shadow p-4 flex flex-col gap-2.5">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-[14px] font-black text-slate-800">第 ${escapeHtml(r.week)} 週</span>
+                  <span class="text-[14px] font-black">第 ${escapeHtml(r.week)} 週</span>
                   ${badge}
                 </div>
-                <span class="text-[12px] font-bold text-slate-400 whitespace-nowrap">${escapeHtml(r.startRaw)} – ${escapeHtml(r.endRaw)}</span>
+                <span class="bible-week-meta text-[12px] font-bold opacity-70 whitespace-nowrap">${escapeHtml(r.startRaw)} – ${escapeHtml(r.endRaw)}</span>
               </div>
-              <div class="text-[14px] font-black text-slate-700">📖 ${escapeHtml(r.reading)}</div>
-              ${r.verse ? `<div class="text-[14px] font-medium text-slate-700 leading-[1.8] whitespace-pre-line break-words bg-black/5 rounded-[14px] px-4 py-3">${escapeHtml(r.verse)}</div>` : ''}
+              <div class="text-[14px] font-black">📖 ${escapeHtml(r.reading)}</div>
+              ${r.verse ? `<div class="bible-verse-box text-[14px] font-medium leading-[1.8] whitespace-pre-line break-words bg-white/55 border border-black/5 rounded-[14px] px-4 py-3">${escapeHtml(r.verse)}</div>` : ''}
             </div>`;
         }).join('');
 
