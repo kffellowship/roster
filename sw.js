@@ -1,4 +1,4 @@
-const CACHE_NAME = 'roster-pwa-v23';
+const CACHE_NAME = 'roster-pwa-v24';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,15 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS.map((asset) =>
+          fetch(new Request(asset, { cache: 'reload' })).then((res) => {
+            if (res && res.ok) return cache.put(asset, res);
+          })
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
@@ -36,8 +44,20 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const isNavOrApp =
+    event.request.mode === 'navigate' ||
+    (url.origin === self.location.origin &&
+      (url.pathname.endsWith('/') ||
+        url.pathname.endsWith('.html') ||
+        url.pathname.endsWith('.json') ||
+        url.pathname.endsWith('.js')));
+  const fetchPromise = isNavOrApp
+    ? fetch(event.request.url, { cache: 'no-cache' })
+    : fetch(event.request);
+
   event.respondWith(
-    fetch(event.request)
+    fetchPromise
       .then((res) => {
         if (res && res.ok) {
           const clone = res.clone();
