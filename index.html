@@ -517,10 +517,16 @@
         <h2 id="bibleModalTitle" class="text-[18px] font-black flex items-center gap-2">
           <span>📖</span> 本週金句
         </h2>
-        <button id="closeBibleModalBtn" type="button"
-          class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
-          ✕
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="bibleModalCopyBtn" type="button"
+            class="px-2.5 h-8 rounded-full bg-amber-100 text-amber-900 text-[12px] font-black flex items-center gap-1 active:scale-95 transition">
+            📋 複製
+          </button>
+          <button id="closeBibleModalBtn" type="button"
+            class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-black flex items-center justify-center active:scale-90 transition">
+            ✕
+          </button>
+        </div>
       </div>
       <div id="bibleModalMeta" class="text-[12px] font-bold text-slate-500"></div>
       <div id="bibleModalReading" class="hidden bible-sub-box text-[13px] font-black text-slate-700 bg-black/5 border border-black/5 rounded-[12px] px-3 py-2"></div>
@@ -964,6 +970,7 @@
       const elBackFromBibleBtn = document.getElementById('backFromBibleBtn');
       const elBibleModal = document.getElementById('bibleModal');
       const elBibleModalTitle = document.getElementById('bibleModalTitle');
+      const elBibleModalCopyBtn = document.getElementById('bibleModalCopyBtn');
       const elCloseBibleModalBtn = document.getElementById('closeBibleModalBtn');
       const elBibleModalMeta = document.getElementById('bibleModalMeta');
       const elBibleModalReading = document.getElementById('bibleModalReading');
@@ -3084,6 +3091,27 @@
         };
       }
 
+      function formatBibleWeekCopyText(row) {
+        if (!row) return '';
+        const dateRange = [row.startRaw, row.endRaw].filter(Boolean).join(' – ');
+        const header = `📖 第 ${row.week} 週${dateRange ? `（${dateRange}）` : ''}`;
+        const lines = [header];
+        if (row.reading) lines.push(`📚 讀經：${row.reading}`);
+        if (row.verse) lines.push(`✨ 金句：\n${row.verse}`);
+        return lines.join('\n');
+      }
+
+      function copyBibleWeekRow(row) {
+        const text = formatBibleWeekCopyText(row);
+        if (!text) return;
+        copyTextToClipboard(text).then(() => {
+          if (navigator.vibrate) navigator.vibrate(25);
+          showCopyToast('✅ 已複製本週經文與金句');
+        }).catch(() => {
+          showCopyToast('⚠️ 複製失敗，請手動複製');
+        });
+      }
+
       function renderBibleView() {
         const theme = getActiveTheme();
         const recentActive = biblePlanState.filter === 'recent';
@@ -3120,7 +3148,13 @@
                 <span class="text-[12px] font-black px-2.5 py-0.5 rounded-full bg-white/25 backdrop-blur-xs">
                   ${ctx.status === 'finished' ? '回顧最後一週' : `本週 · 第 ${escapeHtml(ctx.row.week)} 週`}
                 </span>
-                <span class="text-[12px] font-bold text-white/90">${escapeHtml(ctx.row.startRaw)} – ${escapeHtml(ctx.row.endRaw)}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-[12px] font-bold text-white/90">${escapeHtml(ctx.row.startRaw)} – ${escapeHtml(ctx.row.endRaw)}</span>
+                  <button type="button" data-copy-bible-idx="${ctx.currentIndex}"
+                    class="text-[11px] font-black px-2.5 py-1 rounded-full bg-white/90 text-slate-800 border border-white/60 active:scale-95 transition">
+                    📋 複製
+                  </button>
+                </div>
               </div>
               <div class="text-[14px] font-black">📚 讀經：${escapeHtml(ctx.row.reading)}</div>
               <div class="text-[15px] leading-[1.85] bg-white/20 border border-white/30 rounded-[16px] p-4 font-bold whitespace-pre-line break-words">
@@ -3158,7 +3192,13 @@
                   <span class="text-[14px] font-black">第 ${escapeHtml(r.week)} 週</span>
                   ${badge}
                 </div>
-                <span class="bible-week-meta text-[12px] font-bold opacity-70 whitespace-nowrap">${escapeHtml(r.startRaw)} – ${escapeHtml(r.endRaw)}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="bible-week-meta text-[12px] font-bold opacity-70 whitespace-nowrap">${escapeHtml(r.startRaw)} – ${escapeHtml(r.endRaw)}</span>
+                  <button type="button" data-copy-bible-idx="${idx}"
+                    class="text-[11px] font-black px-2 py-0.5 rounded-full bg-white/90 text-slate-800 border border-black/10 active:scale-95 transition">
+                    📋 複製
+                  </button>
+                </div>
               </div>
               <div class="text-[14px] font-black">📖 ${escapeHtml(r.reading)}</div>
               ${r.verse ? `<div class="bible-verse-box text-[14px] font-medium leading-[1.8] whitespace-pre-line break-words bg-white/55 border border-black/5 rounded-[14px] px-4 py-3">${escapeHtml(r.verse)}</div>` : ''}
@@ -3170,6 +3210,14 @@
           <div class="flex flex-col gap-3">
             ${cardsHtml}
           </div>`;
+
+        elBibleViewBody.querySelectorAll('[data-copy-bible-idx]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const row = rows[Number(btn.dataset.copyBibleIdx)];
+            if (row) copyBibleWeekRow(row);
+          });
+        });
       }
 
       function openBibleModal(force = false) {
@@ -3191,6 +3239,7 @@
           elBibleModalReading.textContent = `第 ${ctx.row.week} 週預告：${ctx.row.reading}`;
           elBibleModalReading.classList.remove('hidden');
           elBibleModalVerse.textContent = '敬請期待每週金句！';
+          elBibleModalCopyBtn.classList.add('hidden');
         } else {
           elBibleModalTitle.innerHTML = '<span>📖</span> 本週金句';
           elBibleModalMeta.textContent = `第 ${ctx.row.week} 週 · ${ctx.row.startRaw} – ${ctx.row.endRaw}`;
@@ -3201,6 +3250,7 @@
             elBibleModalReading.classList.add('hidden');
           }
           elBibleModalVerse.textContent = ctx.row.verse || '敬請期待每週金句！';
+          elBibleModalCopyBtn.classList.remove('hidden');
         }
         elBibleModal.classList.remove('hidden');
       }
@@ -3236,6 +3286,10 @@
         renderBibleView();
       });
       elCloseBibleModalBtn.addEventListener('click', closeBibleModal);
+      elBibleModalCopyBtn.addEventListener('click', () => {
+        const ctx = getBiblePlanContext();
+        if (ctx.row) copyBibleWeekRow(ctx.row);
+      });
       elBibleModalOkBtn.addEventListener('click', closeBibleModal);
       elBibleModal.addEventListener('click', (e) => {
         if (e.target === elBibleModal) closeBibleModal();
